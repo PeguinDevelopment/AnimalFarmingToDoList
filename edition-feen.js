@@ -290,6 +290,7 @@ window.EDITION = (function () {
     // ---- Zubehör (Anker wie in animals.js: hat, neck, bow, flower, hold) ----
     const hat = (a, inner) => { const [top, s] = a.hat; return `<g transform="translate(50 ${top}) scale(${s}) translate(-50 -21)">${inner}</g>`; };
     const holdAt = a => a.hold || [50, 82];
+    const mix = (c1, c2, t) => { const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), A1 = p(c1), A2 = p(c2); return '#' + A1.map((v, i) => Math.round(v + (A2[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
     const blossom = (x, y, c, r = 2.6) => [0, 72, 144, 216, 288].map(d => `<circle cx="${(x + Math.cos((d - 90) * Math.PI / 180) * r).toFixed(1)}" cy="${(y + Math.sin((d - 90) * Math.PI / 180) * r).toFixed(1)}" r="${r * .9}" fill="${c}"/>`).join('') + `<circle cx="${x}" cy="${y}" r="${r * .6}" fill="${GOLD}"/>`;
     const accs = {
       blumenkranz: { label: 'Blumenkranz', draw: (c, a) => hat(a, `<path d="M27 34 Q50 20 73 34" stroke="${BLATT}" stroke-width="2.4" fill="none"/>
@@ -307,8 +308,29 @@ window.EDITION = (function () {
           <path d="M50 ${y + 4} l4 4 l-4 8 l-4 -8 Z" fill="${c}" ${OL}/><path d="M50 ${y + 4} l-1.6 4 l1.6 8 Z" fill="#fff" opacity=".6"/>`; } },
       sternenstab: { label: 'Sternenstab', draw: (c, a) => { const [x, y] = holdAt(a); return `<path d="M${x - 8} ${y + 8} L${x + 6} ${y - 8}" stroke="${GOLD}" stroke-width="2.2" stroke-linecap="round"/>
           ${sparkle(x + 7, y - 10, 1.5, c)}${sparkle(x + 13, y - 16, .5, GOLD)}${sparkle(x + 1, y - 17, .4, '#fff')}`; } },
-      umhang: { label: 'Umhang', draw: (c, a) => { const [y, x1, x2] = a.neck; return `<path d="M${x1 + 2} ${y} Q50 ${y + 6} ${x2 - 2} ${y} L${x2 + 2} ${y + 9} Q50 ${y + 16} ${x1 - 2} ${y + 9} Z" fill="${c}" ${OL}/>
-          <circle cx="50" cy="${y + 4}" r="2.4" fill="${GOLD}" ${OL}/>`; } },
+      // Umhang: fällt über die Schultern und weht seitlich auf, mit hellem Futter, Kragen, Goldsaum, Sternbrosche und Sternchen
+      umhang: { label: 'Umhang', draw: (c, a) => {
+        const [y, x1, x2] = a.neck, w = x2 - x1, sp = Math.max(9, Math.min(14, w * .3)), b = Math.min(y + 23, 95);
+        const lin = mix(c, '#ffffff', .5), dk = H.shade(c, .8);
+        const side = k => {   // k = -1 links, 1 rechts
+          const sx = k < 0 ? x1 + 3 : x2 - 3, ox = sx + k * sp, ix = sx - k * 6;
+          const hem = `Q${ox - k * 2} ${b + 2} ${ox - k * 5} ${b - 1} Q${(ox + ix) / 2} ${b + 2.5} ${ix + k * 1} ${b - 3}`;
+          return `<path d="M${sx} ${y} C${sx + k * sp * .5} ${y + 6} ${ox} ${y + 14} ${ox} ${b - 2} ${hem} C${ix + k * 2} ${y + 14} ${ix} ${y + 8} ${sx - k * 2} ${y + 2} Z" fill="${c}" ${OL} stroke-linejoin="round"/>
+            <path d="M${ix + k * 1} ${b - 3} C${ix + k * 2} ${y + 14} ${ix} ${y + 8} ${sx - k * 2} ${y + 2} L${sx - k * 0.5} ${y + 4} C${ix + k * 3} ${y + 10} ${ix + k * 4.5} ${y + 15} ${ix + k * 4} ${b - 3.5} Z" fill="${lin}"/>
+            <path d="M${ox - k * 1.2} ${y + 12} Q${ox - k * 2} ${y + 18} ${ox - k * 3.5} ${b - 3}" stroke="${dk}" stroke-width="1.1" fill="none" opacity=".55" stroke-linecap="round"/>
+            <path d="M${ox - k * 1} ${b - 1.4} Q${(ox + ix) / 2} ${b + 1.6} ${ix + k * 1} ${b - 3}" stroke="${GOLD}" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+            ${sparkle(ox - k * 4, y + 14, .45, GOLD)}${sparkle(ox - k * 5.5, b - 6, .3, '#fff')}`;
+        };
+        // Kragen: drei runde Zacken auf jeder Seite, mit Goldkante
+        const n = 3, cw = (w - 4) / 2 / n;
+        let col = `M${x1 + 1} ${y - 1.5} Q50 ${y + 4.5} ${x2 - 1} ${y - 1.5}`;
+        for (let i = 0; i < n * 2; i++) { const xa = x2 - 2 - i * cw, xb = xa - cw, mid = (xa + xb) / 2, dy = y + 3 + Math.sin(Math.PI * (mid - x1) / w) * 4; col += ` Q${mid} ${dy + 5} ${xb} ${dy + .6}`; }
+        col += ' Z';
+        return `${side(-1)}${side(1)}
+          <path d="${col}" fill="${c}" ${OL} stroke-linejoin="round"/>
+          <path d="M${x1 + 3} ${y + .4} Q50 ${y + 6} ${x2 - 3} ${y + .4}" stroke="${GOLD}" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+          <circle cx="50" cy="${y + 5}" r="3.6" fill="${GOLD}" ${OL}/>${sparkle(50, y + 5, .62, '#fff8e0')}<circle cx="50" cy="${y + 5}" r="1" fill="${c}"/>`;
+      } },
       perlenkette: { label: 'Perlenkette', draw: (c, a) => { const [y, x1, x2] = a.neck; let p = ''; for (let i = 0; i <= 8; i++) { const t = i / 8; p += `<circle cx="${(x1 + 6 + (x2 - x1 - 12) * t).toFixed(1)}" cy="${(y + 1 + 10 * t * (1 - t) * 2).toFixed(1)}" r="1.8" fill="#fff" stroke="${c}" stroke-width=".8"/>`; } return p; } },
       schmetterling: { label: 'Schmetterling', draw: (c, a) => { const [x, y] = a.bow; return `<path d="M${x} ${y} q-8 -8 -9 0 q1 7 9 0 Z M${x} ${y} q8 -8 9 0 q-1 7 -9 0 Z" fill="${c}" ${OL}/>
           <path d="M${x} ${y} q-5 5 -5 7 q4 0 5 -7 Z M${x} ${y} q5 5 5 7 q-4 0 -5 -7 Z" fill="#fff" ${OL}/><path d="M${x} ${y - 3} v7" stroke="${INK}" stroke-width="1.2"/>`; } },
@@ -348,7 +370,9 @@ window.EDITION = (function () {
     for (const [k, stile] of Object.entries(NAMENSSTIL)) if (kinds[k]) kinds[k].names = [...new Set(stile.flatMap(st => STIL[st]))];
     return {
       kinds, accs, names, egg,
-      accColors: [ROSA, FLIEDER, HIMMEL, MINZE, PFIRSICH, ROSE, LILA, GOLD],
+      accColors: [ROSA, FLIEDER, HIMMEL, MINZE, PFIRSICH, ROSE, LILA, GOLD,
+        // mehr Farben: Perlweiß, Butter, Koralle, Türkis, Silber, Beere, Kornblume, Lindgrün, Veilchen, Mitternacht
+        '#fffafc', '#ffe58f', '#ff9e8a', '#7fd4c8', '#d4d8e6', '#c8609a', '#7f9fe0', '#c4e49a', '#8e72c8', '#4a4f86'],
       accPool: ['keins', 'blumenkranz', 'blumenkranz', 'krone', 'krone', 'schleife', 'rose', 'rose', 'buch', 'buch', 'kristall', 'sternenstab', 'umhang', 'perlenkette', 'schmetterling'],
     };
   }
@@ -734,6 +758,14 @@ window.EDITION = (function () {
       p_falterfee: { n: 'Schmetterlingsfee', s: [[0, -24], [0, -10], [0, 14], [-24, -20], [-20, 6], [24, -20], [20, 6], [-8, 26], [8, 26]], l: [[0, 1], [1, 2], [1, 3], [3, 4], [4, 2], [1, 5], [5, 6], [6, 2], [2, 7], [2, 8]], big: [0] },
       p_sternenstab: { n: 'Sternenstab', s: [[-24, 24], [8, -8], [14, -24], [22, -10], [32, -14], [26, -2], [30, 10], [16, 4], [6, 10], [2, -2]], l: [[0, 1], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8], [8, 9], [9, 2]], big: [2] },
     };
+    const REAL = {
+      ...(H.CONST || {}),
+      andromeda: { n: 'Andromeda', s: [[-30, 12], [-16, 5], [-2, -1], [12, -8], [28, -14], [-5, -13], [-9, -25]], l: [[0, 1], [1, 2], [2, 3], [3, 4], [2, 5], [5, 6]], big: [2] },
+      adler: { n: 'Adler', s: [[0, -4], [-5, -9], [5, 1], [-24, -16], [24, 6], [3, -26], [-3, 20]], l: [[1, 0], [0, 2], [1, 3], [2, 4], [0, 5], [0, 6]], big: [0] },
+      stier: { n: 'Stier', s: [[0, 12], [-6, 3], [-12, -6], [6, 3], [12, -6], [-28, -22], [26, -24], [20, 20], [23, 17], [22, 23]], l: [[0, 1], [1, 2], [0, 3], [3, 4], [2, 5], [4, 6]], big: [3] },
+      grosserhund: { n: 'Großer Hund', s: [[-6, -20], [0, -9], [-2, 5], [-14, 11], [7, 12], [12, 24], [-22, 24], [13, -17]], l: [[0, 1], [1, 2], [2, 3], [2, 4], [4, 5], [3, 6], [1, 7]], big: [1] },
+    };
+    const REAL_NAME = { drache: 'Drache (Draco)', pegasus: 'Pegasus (Herbstviereck)' };
     const gadgets = [
       // Zauberlandschaft (erscheint automatisch)
       g('funkelbach', 'Funkelbach', 'land', 12, null, { info: 'Bäche im Märchenwald und auf der Sternenwiese', icon: '💧' }),
@@ -907,9 +939,11 @@ window.EDITION = (function () {
       g('kaskade', 'Kaskadenbrunnen', 'wasser', 16, () => `<ellipse cx="0" cy="-3" rx="24" ry="5" fill="#efe8f4"/><ellipse cx="0" cy="-4" rx="20" ry="3.4" fill="#bfe4f4"/><rect x="-2" y="-34" width="4" height="30" fill="#efe8f4"/><ellipse cx="0" cy="-18" rx="13" ry="3" fill="#efe8f4"/><ellipse cx="0" cy="-34" rx="7" ry="2.4" fill="#efe8f4"/><path d="M-13 -18 q-2 6 -4 12 M13 -18 q2 6 4 12 M-7 -34 q-2 6 -4 14 M7 -34 q2 6 4 14" stroke="${WATER}" stroke-width="1.6" fill="none"/>`),
       g('vogelbad', 'Vogelbad', 'wasser', 6, () => `<path d="M-4 0 h8 l-2 -18 h-4 Z" fill="#e8e0f2"/><path d="M-14 -18 h28 q-2 6 -14 6 q-12 0 -14 -6 Z" fill="#e8e0f2"/><ellipse cx="0" cy="-18" rx="12" ry="2.4" fill="#bfe4f4"/><path d="M6 -22 q3 -4 6 -2 l2 -1 l-1 2 q-1 3 -6 3 Z" fill="${HIMMEL}"/>`),
       g('regenbogenteich', 'Regenbogen-Teich', 'wasser', 14, () => `<ellipse cx="0" cy="-4" rx="30" ry="8" fill="#bfe4f4"/><ellipse cx="0" cy="-4" rx="22" ry="5" fill="url(#feen-rainbow)" opacity=".45"/>` + sp(-12, -8, .5, '#fff') + sp(10, -2, .4, '#fff')),
+      // Echte Sternbilder (wie am richtigen Nachthimmel): die der Tier-Edition plus vier weitere
+      ...Object.keys(REAL).map((k, i) => g('stern_echt_' + k, 'Sternbild ' + (REAL_NAME[k] || REAL[k].n), 'sterne', 5 + (i % 4) * 2, c => starfig(REAL[k], c.tod === 'nacht', false), { sky: true })),
     ];
     const groups = {
-      land: '🌈 Zauberlandschaft', himmel: '✨ Himmel & Sternbilder', premium: '🌟 Premium', baeume: '🌸 Zauberbäume', rosen: '🌹 Rosen',
+      land: '🌈 Zauberlandschaft', himmel: '✨ Himmel & Sternbilder', sterne: '🔭 Echte Sternbilder', premium: '🌟 Premium', baeume: '🌸 Zauberbäume', rosen: '🌹 Rosen',
       kristalle: '💎 Kristalle', buecher: '📚 Bücher', feenhaus: '🍄 Feenhäuser', magie: '🪄 Magie', wasser: '💧 Wasser',
     };
     const finds = [

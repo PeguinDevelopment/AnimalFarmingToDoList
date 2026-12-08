@@ -19,6 +19,7 @@ Derselbe Code liefert zwei eigenständige Apps:
 | Sammeln | 12 Babytiere | 12 Fabelwesen: Einhornfohlen, Drachenbaby, Feenkind, Greifenküken, Phönixküken, Pegasusfohlen, Fuchsgeistchen, Mondhäschen, Flügelkätzchen, Pilzwichtelchen, Büchereulchen, Pinguinhörnchen |
 | Welt | Tierwiese mit 40 Gebieten | Feenwald mit 30 Gebieten in 10 Landschaften, z. B. Märchenwald, Rosengarten, Kristallhöhle, Bibliothek, Wolkenschloss |
 | Währung | 🪨 Kiesel | 💎 Kristalle |
+| Sternbilder | 12 echte + Premium | 8 Fantasie-, 16 echte (eigene Laden-Abteilung 🔭) + Premium |
 
 Beide Editionen lassen sich nebeneinander installieren. Sie haben getrennte Speicherstände, und ein Backup der einen Edition wird von der anderen nicht geladen.
 
@@ -40,11 +41,12 @@ Beide Editionen lassen sich nebeneinander installieren. Sie haben getrennte Spei
 - **5-Minuten-Starthilfe:** ein sanfter Timer zum Anfangen
 - „Rückgängig“ nach jedem Abhaken und Löschen
 - Pro Liste sind höchstens 6 offene Aufgaben sichtbar, der Rest ist eingeklappt
+- **Suchen:** Das Suchfeld oben in Listen findet Aufgaben in allen Listen, auch über Mini-Schritte, Notizen und „Worauf?“ (Groß/klein und Akzente egal)
 
 **Babytiere**
 - 12 Tierarten mit mehreren Fellfarben, z. B. Pinguin-Küken, Steinböckchen, Highland-Kälbchen und Otterbaby
 - Nach einer einstellbaren Zahl von Haken schlüpft ein Tier aus einem Ei
-- Zubehör wie Häkelmütze, Häkelschal, Buch oder Schokolade; Name, Fell und Outfit sind frei änderbar
+- Zubehör wie Häkelmütze, Häkelschal, Buch oder Schokolade in 16 Farben (Feen: 18); Name, Fell und Outfit sind frei änderbar
 - Jedes Tier hat einen festen Platz auf der Wiese und kann versetzt werden; Tiere stehen frei verstreut bis zur Baumgrenze (hinten etwas kleiner), überlappen sich aber nie; Gebiete mit Wasser hinten haben 12 statt 18 Plätze
 
 **Tierwiese**
@@ -55,7 +57,7 @@ Beide Editionen lassen sich nebeneinander installieren. Sie haben getrennte Spei
 - **Vollbild:** ⛶ oben rechts auf der Karte zeigt sie im Querformat
 - Über 120 Dinge im Laden, z. B. 45 Baum- und Straucharten, Brunnen, Flüsse, Sternbilder, Nordlicht und Bücherei
 - 440 Deko-Plätze (am Boden und am Himmel) und 720 Tierplätze
-- Tag und Nacht sowie die Jahreszeiten folgen der echten Uhrzeit und dem Datum
+- Tag und Nacht sowie die Jahreszeiten folgen der echten Uhrzeit und dem Datum; die Jahreszeit lässt sich unter Einstellen auch fest wählen
 - Ab und zu liegt ein Fundstück auf der Wiese
 
 **Belohnungen ohne Druck**

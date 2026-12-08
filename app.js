@@ -578,6 +578,7 @@
     root.dataset.edition = EDITION_ID;
     root.dataset.size = s.size;
     document.body.classList.toggle('calm', !!s.calm);
+    Wd.setSeason(s.season);   // leer = Jahreszeit folgt dem Datum
     const th = THEMES.find(t => t.id === s.theme) || THEMES[0];
     document.querySelector('meta[name="theme-color"]').setAttribute('content', th.meta);
     document.title = s.appName || 'AnimalFarmingToDoList';
@@ -605,6 +606,7 @@
       <button class="task-main" data-action="open-task" data-id="${t.id}">
         <span class="task-title"><span class="hl">${esc(t.title)}</span></span>
         ${opts.showCat ? `<span class="task-cat">${esc(cat.name)}</span>` : ''}
+        ${opts.found ? `<span class="task-found">${opts.found}</span>` : ''}
         ${subs.length ? `<span class="task-sub"><span class="mini-bar"><i style="width:${Math.round(sd / subs.length * 100)}%"></i></span>${sd}/${subs.length} Schritte</span>` : ''}
         ${!t.done && (validDue(t.due) || validRepeat(t.repeat)) ? `<span class="task-due ${validDue(t.due) && t.due < isoDay() ? 'late' : ''}">${[
           validDue(t.due) ? `📅 ${esc(dueLabel(t.due))}` : '', validRepeat(t.repeat) ? `🔁 ${esc(repeatLabel(t.repeat))}` : ''].filter(Boolean).join(' · ')}</span>` : ''}
@@ -694,9 +696,61 @@
     `;
   }
 
+  /* ---------- Suche ----------
+     Sucht in Titel, Mini-Schritten, Notiz und „Worauf?“ aller Listen. Groß/klein und Akzente egal (über = uber).
+     Beim Tippen wird nur die Trefferliste neu gezeichnet, damit das Eingabefeld den Fokus behält. */
+  const fold = v => String(v || '').toLocaleLowerCase('de').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss');
+  function markHit(text, q) {
+    const f = fold(text), i = f.indexOf(q);
+    if (i < 0) return esc(text);
+    // fold() ändert die Länge nur bei ß → ss; dann einfach ohne Markierung
+    if (f.length !== String(text).length) return esc(text);
+    return esc(text.slice(0, i)) + '<mark>' + esc(text.slice(i, i + q.length)) + '</mark>' + esc(text.slice(i + q.length));
+  }
+  function searchResults() {
+    const raw = (ui.search || '').trim();
+    if (!raw) return '';
+    const words = fold(raw).split(/\s+/).filter(Boolean);
+    const hits = [];
+    state.tasks.forEach(t => {
+      const parts = [['', t.title], ...(t.subtasks || []).map(x => ['Schritt', x.title]), ['Notiz', t.note], ['Wartet auf', t.wait?.for], ['Liste', catById(t.catId)?.name]];
+      const all = fold(parts.map(p => p[1] || '').join(' \n '));
+      if (!words.every(w => all.includes(w))) return;
+      const titleHit = words.some(w => fold(t.title).includes(w));
+      let found = '';
+      if (!titleHit) {
+        const p = parts.find(([k, v]) => k && v && words.some(w => fold(v).includes(w)));
+        if (p) { const w = words.find(w => fold(p[1]).includes(w)); found = `🔎 ${p[0]}: ${markHit(p[1].length > 60 ? p[1].slice(0, 60) + ' …' : p[1], w)}`; }
+      }
+      hits.push({ t, found, rank: (t.done ? 2 : isWaiting(t) ? 1 : 0) * 2 + (titleHit ? 0 : 1) });
+    });
+    hits.sort((a, b) => a.rank - b.rank || (b.t.doneAt || 0) - (a.t.doneAt || 0));
+    if (!hits.length) return `<div class="card empty"><p>Nichts gefunden für „${esc(raw)}“.<br><small class="muted">Gesucht wird in Aufgaben, Mini-Schritten, Notizen und Listennamen.</small></p></div>`;
+    const open = hits.filter(h => !h.t.done), done = hits.filter(h => h.t.done);
+    const row = h => taskRow(h.t, { showCat: true, found: h.found });
+    return `<p class="search-count muted">${hits.length} Treffer${done.length ? ` · davon ${done.length} geschafft` : ''}</p>
+      ${open.length ? `<div class="card list-card">${open.map(row).join('')}</div>` : ''}
+      ${done.length ? `<div class="sec-head"><h2>✓ Schon geschafft</h2></div><div class="card list-card">${done.map(row).join('')}</div>` : ''}`;
+  }
+  function updateSearch() {
+    const out = $('#search-out'), cats = $('#list-cats');
+    if (!out || !cats) return;
+    out.innerHTML = searchResults();
+    cats.hidden = !!(ui.search || '').trim();
+    $('.search-clear')?.toggleAttribute('hidden', !ui.search);
+  }
+
   function viewListen() {
     const s = state.settings;
+    const searching = !!(ui.search || '').trim();
     return `
+      <div class="search-box">
+        <span class="search-ico" aria-hidden="true">🔍</span>
+        <input type="search" class="field search-in" data-input="search" data-key="search" value="${esc(ui.search || '')}" placeholder="Aufgabe suchen …" enterkeyhint="search" autocomplete="off" aria-label="Aufgaben suchen">
+        <button class="search-clear" data-action="search-clear" aria-label="Suche löschen" ${ui.search ? '' : 'hidden'}>✕</button>
+      </div>
+      <div id="search-out">${searchResults()}</div>
+      <div id="list-cats" ${searching ? 'hidden' : ''}>
       <button class="big-btn primary" data-action="add">＋ Aufgaben eintragen</button>
       ${state.categories.map(c => {
         const open = state.tasks.filter(t => t.catId === c.id && !t.done && !isWaiting(t));
@@ -729,7 +783,8 @@
           </div>`}
         </section>`;
       }).join('')}
-      <button class="ghost-btn" data-action="new-cat">＋ Neue Kategorie</button>`;
+      <button class="ghost-btn" data-action="new-cat">＋ Neue Kategorie</button>
+      </div>`;
   }
 
   function viewTiere() {
@@ -788,6 +843,7 @@
       </div>`;
   }
 
+  const SEASON_OPTS = [['', 'Auto', 'Automatisch nach Datum'], ['fruehling', '🌷', 'Frühling'], ['sommer', '☀️', 'Sommer'], ['herbst', '🍂', 'Herbst'], ['winter', '❄️', 'Winter']];
   function viewEinstellungen() {
     const s = state.settings;
     return `
@@ -805,6 +861,8 @@
           <button class="switch ${s.calm ? 'on' : ''}" data-action="calm" role="switch" aria-checked="${!!s.calm}" aria-label="Ruhemodus"></button></div>
         <div class="set-row"><div><b>Textgröße</b></div>
           <div class="seg">${[['s', 'A'], ['m', 'A'], ['l', 'A']].map(([k, l], i) => `<button class="${s.size === k ? 'on' : ''}" data-action="size" data-id="${k}" style="font-size:${.8 + i * .2}rem" aria-label="Text ${k === 's' ? 'klein' : k === 'm' ? 'mittel' : 'groß'}">${l}</button>`).join('')}</div></div>
+        <div class="set-row stack"><div><b>Jahreszeit</b><p>${s.season ? 'Von dir gewählt. „Auto“ folgt wieder dem Kalender.' : 'Folgt dem Kalender. Du kannst sie auch selbst wählen.'}</p></div>
+          <div class="seg season-seg">${SEASON_OPTS.map(([k, l, n]) => `<button class="${(s.season || '') === k ? 'on' : ''}" data-action="season" data-id="${k}" aria-label="${n}" title="${n}">${l}</button>`).join('')}</div></div>
         <div class="set-row"><div><b>${TX.baby} nach …</b><p>So oft abhaken, bis ein neues ${TX.baby} kommt.</p></div>
           <div class="stepper"><button data-action="per" data-d="-1" aria-label="weniger">−</button><b>${s.perBaby}</b><button data-action="per" data-d="1" aria-label="mehr">+</button></div></div>
       </div>
@@ -911,7 +969,7 @@
       for (let n = 0; n < 3 && els.length; n++) {
         const el = els.shift();
         if (!el.isConnected) { els.length = 0; return; }   // Fenster wurde inzwischen neu gezeichnet
-        const id = el.dataset.lazyRegion, k = id + '|' + key;
+        const id = el.dataset.lazyRegion, k = id + '|' + key + '|' + Wd.curSeason();
         el.innerHTML = previewCache[k] || (previewCache[k] = Wd.regionPreview(id, owned));
         el.removeAttribute('data-lazy-region');
       }
@@ -1860,6 +1918,14 @@
     theme: el => { state.settings.theme = el.dataset.id; save(); render(); },
     calm: () => { state.settings.calm = !state.settings.calm; save(); render(); },
     size: el => { state.settings.size = el.dataset.id; save(); render(); },
+    'search-clear': () => { ui.search = ''; updateSearch(); const i = $('[data-key="search"]'); if (i) { i.value = ''; i.focus(); } },
+    season: el => {
+      const id = el.dataset.id || '';
+      if (id) state.settings.season = id; else delete state.settings.season;
+      save(); render();
+      const o = SEASON_OPTS.find(x => x[0] === id);
+      toast(id ? `${o[1]} Jetzt ist ${o[2]} – auf der ganzen Karte.` : 'Die Jahreszeit folgt wieder dem Kalender.');
+    },
     per: el => { const s = state.settings; s.perBaby = Math.min(5, Math.max(1, s.perBaby + +el.dataset.d)); save(); render(); },
     'edit-cat': el => openSheet('cat', el.dataset.id),
     'new-cat': () => {
@@ -2030,6 +2096,7 @@
     if (!k) return;
     const v = el.value;
     if (k === 'dump') { ui.addDraft = v; return; }
+    if (k === 'search') { ui.search = v; updateSearch(); return; }
     if (k === 'due' || k === 'add-due' || k === 'wait-until') return; // Datum: erst bei „change“ übernehmen (siehe unten)
     if (k === 'tpl-title' || k === 'tpl-note') { const p = tplById(el.dataset.id); if (p) p[k === 'tpl-title' ? 'title' : 'note'] = v; }
     if (k === 'tpl-sub') { const p = tplById(el.dataset.id), i = +el.dataset.i; if (p && i < p.subtasks.length) p.subtasks[i] = v; }
@@ -2068,6 +2135,7 @@
     }
     if (ev.key === 'Enter' && ev.target.dataset?.input === 'title') { ev.preventDefault(); ev.target.blur(); }
     if (ev.key === 'Enter' && ev.target.id === 'hatch-name') { ev.preventDefault(); closeHatch(); }
+    if (ev.key === 'Escape' && ev.target.dataset?.input === 'search' && ui.search) { ev.preventDefault(); act['search-clear'](); return; }
     if (ev.key === 'Escape') {
       if (!$('#hatch').hidden) closeHatch();
       else if (ui.full && !ui.sheet) setFull(false);

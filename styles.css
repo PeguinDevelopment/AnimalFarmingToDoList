@@ -690,3 +690,20 @@ body.world-full-open { overflow: hidden; }
 .sub-move .mv[disabled] { opacity: .25; cursor: default; }
 .step-no { flex: none; width: 28px; text-align: right; font-weight: 800; color: var(--muted); }
 .tpl-insert { margin-top: 8px; }
+
+/* ---------- Suche (Listen) ---------- */
+.search-box { position: relative; margin: 0 0 12px; }
+.search-box .search-in { padding-left: 42px; padding-right: 44px; background: var(--card); -webkit-appearance: none; appearance: none; }
+.search-box .search-in::-webkit-search-cancel-button { display: none; }
+.search-box .search-in::placeholder { color: var(--muted); }
+.search-ico { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-size: 1rem; pointer-events: none; opacity: .7; }
+.search-clear { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; border-radius: 50%; color: var(--muted); font-weight: 800; }
+.search-count { margin: 0 4px 8px; font-size: .85rem; font-weight: 700; }
+.task-found { font-size: .8rem; color: var(--muted); }
+.task-found mark, .task-title mark { background: color-mix(in srgb, var(--cat, #f2b01e) 30%, transparent); color: inherit; border-radius: 3px; padding: 0 1px; }
+
+/* Jahreszeit (Einstellen): Knöpfe in eigener Zeile, volle Breite */
+.set-row.stack { flex-direction: column; align-items: stretch; }
+.season-seg { display: flex; width: 100%; }
+.season-seg button { flex: 1; min-width: 0; font-size: 1.15rem; }
+.season-seg button:first-child { font-size: .9rem; }

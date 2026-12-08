@@ -356,7 +356,9 @@
   };
 
   // ---------- Zubehör ----------
-  const ACC_COLORS = ['#1e88e5', '#00a5a0', '#2e9e44', '#f2b01e', '#e8701a', '#1d3f9e', '#7cb342', '#b23a12'];
+  const ACC_COLORS = ['#1e88e5', '#00a5a0', '#2e9e44', '#f2b01e', '#e8701a', '#1d3f9e', '#7cb342', '#b23a12',
+    // mehr Farben: Rot, Pink, Lila, Hellblau, Senf, Braun, Wollweiß, Anthrazit
+    '#e53935', '#ec5f98', '#8e5ad6', '#5bc0eb', '#d4a017', '#8a5a3c', '#f4f1ea', '#3d3a46'];
 
   const shade = (hex, f = 0.82) => {
     const n = parseInt(hex.slice(1), 16);

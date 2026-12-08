@@ -686,6 +686,11 @@
   // ---------- Tageszeit & Jahreszeit ----------
   const timeOfDay = h => h >= 21 || h < 6 ? 'nacht' : h < 9 ? 'morgen' : h < 17 ? 'tag' : 'abend';
   const season = m => m === 11 || m <= 1 ? 'winter' : m <= 4 ? 'fruehling' : m <= 7 ? 'sommer' : 'herbst';
+  // Jahreszeit von Hand festlegen (Einstellen → Jahreszeit); null = folgt dem Datum
+  const SEASONS = ['fruehling', 'sommer', 'herbst', 'winter'];
+  let seasonOverride = null;
+  const setSeason = s => { seasonOverride = SEASONS.includes(s) ? s : null; };
+  const curSeason = (now = new Date()) => seasonOverride || season(now.getMonth());
   const SKY = {
     tag: ['#173a8f', '#3f8fe0', '#9fd6f7'], morgen: ['#3360b8', '#8fc4ee', '#ffe1ad'],
     abend: ['#1b2a66', '#e8784a', '#ffcf7a'], nacht: ['#050d1f', '#0f2350', '#1f3d74'],
@@ -1347,7 +1352,7 @@
     const reg = regionById[id];
     if (!reg) return '';
     const now = new Date();
-    const c = { tod: tod || timeOfDay(now.getHours()), sea: season(now.getMonth()) };
+    const c = { tod: tod || timeOfDay(now.getHours()), sea: curSeason(now) };
     return `<svg viewBox="${reg.i * RW} 0 ${RW} ${H}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${defsInner()}${region(reg, c, new Set(ownedIds || []), false)}</svg>`;
   }
   /* Vorschau für Landschafts-Dinge (z. B. Zauberlandschaft): sucht automatisch ein Gebiet und eine Tageszeit,
@@ -1355,7 +1360,7 @@
      Funktioniert für jedes neue Landschafts-Ding ohne weitere Angaben. Gibt { svg, region, tod } oder null zurück. */
   function landPreview(gid, unlocked, ownedIds) {
     if (!byId[gid]) return null;
-    const now = new Date(), sea = season(now.getMonth());
+    const now = new Date(), sea = curSeason(now);
     const base = new Set((ownedIds || []).filter(x => x !== gid)), withIt = new Set([...base, gid]);
     const mine = REGIONS.filter(r => knownOpen(unlocked).includes(r.id));
     const regs = [...mine, ...REGIONS.filter(r => !mine.includes(r))];
@@ -1378,7 +1383,7 @@
      Unbekannte IDs (z. B. aus neueren Backups) werden einfach übersprungen, nie gelöscht. */
   function world(o) {
     const now = o.now || new Date();
-    const c = { tod: timeOfDay(now.getHours()), sea: season(now.getMonth()) };
+    const c = { tod: timeOfDay(now.getHours()), sea: curSeason(now) };
     const owned = new Set(o.owned || []);
     const map = o.map || {};
     const placed = map.slots || {};
@@ -1444,7 +1449,7 @@
   function preview(gid) {
     const g = byId[gid];
     if (!g) return '';
-    const c = { tod: 'nacht', sea: season(new Date().getMonth()) };
+    const c = { tod: 'nacht', sea: curSeason() };
     if (g.group === 'land') {
       if (g.art) return `<svg viewBox="0 0 80 60" aria-hidden="true">${g.art()}</svg>`;
       const ic = g.icon || { waldbach: '🏞️', bergbach: '🏔️', gletschersee: '🧊', fluss: '🌊', blumenmeer: '🌼', nordlicht: '🌌', milchstrasse: '🌠' }[g.id] || '🏞️';
@@ -1474,7 +1479,7 @@
   const ED = window.EDITION;
   if (ED && ED.world) {
     const Hw = { RW, H, OL, WOOD, DWOOD, STONE, DSTONE, WATER, DWATER, COLS, flower, fir, books, shelfBooks, shade, prng, canopy, trunk, bareCrown,
-      dots, decid, conifer, shrub, crown, creek, seaBand, starfig, leaf, bigPeak, puff, flagLine, stream, f1, peakOf, landCard };
+      dots, decid, conifer, shrub, crown, creek, seaBand, starfig, CONST, leaf, bigPeak, puff, flagLine, stream, f1, peakOf, landCard };
     EW = ED.world(Hw);
     if (EW.regions) {
       Object.keys(SIG).forEach(k => delete SIG[k]);   // diese Eigenheiten gehören zu den Gebieten der Tier-Edition
@@ -1506,7 +1511,7 @@
   window.World = {
     RW, H, GADGETS: G, GROUPS, SLOTS, slotById, REGIONS, regionById, START_REGIONS, regionPrice, nextRegion, FINDS, byId, findById,
     canUnlock, choosableRegions, lockedRegions, regionNeed, landPreview, shownRegions,
-    world, preview, previewFind, regionPreview, randomFind, timeOfDay, season, chest, animalCapacity, SPOTS_PER_REGION,
+    world, preview, previewFind, regionPreview, randomFind, timeOfDay, season, setSeason, curSeason, chest, animalCapacity, SPOTS_PER_REGION,
     placeAnimals, freeAnimalSpot,
   };
 })();

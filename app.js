@@ -247,7 +247,11 @@
     if (auto && homeless.length) {
       // reihum verteilen: erst Platz 0 in jedem Haus, dann Platz 1 …
       const seatN = w => +w.id.split(':').pop(), free = Wd.freeWindows(m, state.animals).sort((p, q) => seatN(p) - seatN(q)), now = Date.now();
-      [...homeless].reverse().forEach((a, i) => { const w = free[i]; if (w) { m.homes[a.id] = { w: w.id, at: now + i }; delete m.animalSpots[a.id]; moved.push({ a, w }); } });
+      // wer seinen alten Platz verloren hat, zieht möglichst in ein Haus im selben Gebiet
+      [...homeless].reverse().forEach((a, i) => {
+        const reg = String(m.animalSpots[a.id] || '').split(':')[0], k = Math.max(0, free.findIndex(w => w.reg === reg)), w = free[k];
+        if (w) { free.splice(k, 1); m.homes[a.id] = { w: w.id, at: now + i }; delete m.animalSpots[a.id]; moved.push({ a, w }); }
+      });
     }
     const movedIds = new Set(moved.map(x => x.a.id));
     return { moved, hidden: homeless.filter(a => !movedIds.has(a.id)) };
@@ -383,7 +387,7 @@
       </div></div>`;
   }
   function closeIntro() {
-    state.settings.introSeen = true; save();
+    state.settings.introSeen = true; state.settings.newsSeen = NEWS_LATEST; save();
     const el = $('#intro'); el.hidden = true; el.innerHTML = '';
     render();
     setTimeout(() => { if (pendingHatches().length) showNextHatch(); else checkDaily(); }, 250);
@@ -397,6 +401,80 @@
     if (Math.abs(dx) > 60) showIntro(ui.introPage + (dx < 0 ? 1 : -1));
   });
 
+  // ---------- Neuigkeiten nach einem Update ----------
+  /* Nach jedem Update einmal zeigen, was neu ist (kleine Folien mit Animationen). settings.newsSeen = höchste gesehene Nummer.
+     Neues Update: unten einen Eintrag mit der nächsten Nummer anhängen (ver: Versionsnummern beider Editionen). Im Debug-Bereich
+     lassen sich alle Einträge nochmal abspielen. Wer die App ganz neu hat, sieht stattdessen die Einführung. */
+  const myCritters = n => {
+    const list = state.animals.slice(-n);
+    const kinds = Object.keys(A.KINDS);
+    while (list.length < n) list.push({ kind: kinds[list.length % kinds.length], look: { fur: 0, acc: 'keins' } });
+    return list;
+  };
+  const NEWS = [
+    { n: 1, ver: { tiere: 21, feen: 23 }, slides: () => {
+      const feen = EDITION_ID === 'feen', notice = ui.newsNotice;
+      const homeG = feen ? 'tuermchen' : 'chalet', [c1, c2, c3] = myCritters(3);
+      const furKind = c1.kind, furs = (A.KINDS[furKind]?.furs || []).slice(-4);
+      return [
+        { title: `Mehr Platz auf der ${TX.meadow} 🌿`, art: () => `<div class="news-art meadow-art"><div class="news-hill"></div>${[c1, c2, c3].map((a, i) => `<span class="news-hop" style="--d:${i * .25}s">${A.draw(a.kind, a.look)}</span>`).join('')}</div>`,
+          text: `Jedes Gebiet hat jetzt <b>8 Plätze</b> (mit Wasser 6). So wird es übersichtlicher.<br><b>Niemand ist verloren gegangen!</b> Wer seinen Platz verloren hat, wohnt jetzt woanders auf der ${TX.meadow}, in einem Haus oder im ${TX.home}.${notice ? ` <small>(${notice.moved.length} sind in Häuser gezogen, ${notice.hidden.length} kuscheln im ${TX.home}.)</small>` : ''}<br>Unter <b>„Deine ${TX.babies}“</b> steht jetzt bei jedem, wo es wohnt – und du kannst filtern: <b>auf der Karte</b>, <b>im Haus</b> oder <b>im ${TX.home}</b> (nicht auf der Karte).` },
+        { title: 'Wohnen im Haus 🏰', art: () => `<div class="news-art house-art"><div class="news-house">${Wd.preview(homeG)}</div><span class="news-peek">${A.draw(c2.kind, c2.look)}</span></div>`,
+          text: `In ${TX.homesDat} können jetzt ${TX.creatures} wohnen, <b>3 pro Fenster</b>. Ein paar schauen raus, jeden Tag andere.<br>Tippe ein <b>Köpfchen im Fenster</b> an: Dann siehst du alle, die im Haus wohnen.` },
+        { title: 'So ziehst du um 📍', art: () => `<div class="news-art steps-art"><span class="news-step" style="--d:0s">${A.draw(c3.kind, c3.look)}<b>antippen</b></span><span class="news-arrow">→</span><span class="news-step" style="--d:1s"><i>📍</i><b>Umziehen</b></span><span class="news-arrow">→</span><span class="news-step" style="--d:2s"><i>🏠</i><b>3 frei</b></span></div>`,
+          text: `Tippe unter „Deine ${TX.babies}“ ein ${TX.creature} an und wähle <b>📍 Umziehen</b>. Dann tippst du einen ${TX.spotIcon}-Platz auf der ${TX.meadow} oder ein <b>🏠 mit freien Plätzen</b> an.` },
+        { title: 'Eine Fahne in deiner Farbe 🚩', art: () => `<div class="news-art flag-art"><svg viewBox="0 0 120 100" aria-hidden="true"><path d="M30 96 V14" stroke="#6a5444" stroke-width="3.4" stroke-linecap="round"/><circle cx="30" cy="12" r="5" fill="#f4c24f" stroke="#c48f22" stroke-width="1.4"/><g class="news-flag"><path d="M31 18 C50 12 68 26 96 18 L84 36 L96 54 C68 62 50 48 31 54 Z"/><text x="56" y="42" font-size="18" text-anchor="middle" fill="#fff">${feen ? '✦' : '🐾'}</text></g></svg></div>`,
+          text: 'Auf jedem bewohnten Haus weht eine Fahne. Die Farbe kannst du im Haus selbst aussuchen. Sonst nimmt sie die Farbe der Kategorie von dem, der zuerst eingezogen ist.' },
+        feen
+          ? { title: 'Echte Rosen 🌹', art: () => `<div class="news-art shop-art"><span class="news-pop" style="--d:0s">${Wd.preview('rosenbusch')}</span><span class="news-pop" style="--d:.3s">${Wd.preview('rosenbogen')}</span></div>`,
+              text: 'Statt Punkten blühen jetzt richtige kleine Rosen: im Rosengarten, an der Dornröschenhecke, am Rosenschloss und bei allen Rosen im Laden.<br>Neue Häuser im Laden: Pilzhaus, Feen-Baumhaus, Mühlen und mehr.' }
+          : { title: 'Neu im Laden 🏔️', art: () => `<div class="news-art shop-art"><span class="news-pop" style="--d:0s">${Wd.preview('chalet')}</span><span class="news-pop" style="--d:.3s">${Wd.preview('alphuette')}</span></div>`,
+              text: 'Unter <b>Berge</b>: ein <b>Schweizer Chalet</b> und eine gemütliche <b>Alphütte</b>, in beiden können Tiere wohnen.<br>Die Gletscher sehen jetzt viel natürlicher aus.' },
+        { title: 'Neue Farben & mehr ✨', art: () => `<div class="news-art fur-art">${furs.map((_, i) => `<span class="news-fur" style="--i:${i};--n:${furs.length}">${A.draw(furKind, { ...c1.look, fur: (A.KINDS[furKind].furs.length - furs.length) + i })}</span>`).join('')}</div>`,
+          text: `<b>${feen ? 34 : 30} neue Fellfarben</b>, die alten sind alle noch da.<br>Hübschere Fenster und Fahnen. Im Vollbild zeigt eine kleine Sprechblase, wen du angetippt hast.` },
+      ];
+    } },
+  ];
+  const NEWS_LATEST = NEWS[NEWS.length - 1].n;
+  const newsPending = () => state.settings.introSeen && (state.settings.newsSeen || 0) < NEWS_LATEST;
+  function showNews(from, page = 0, replay = false) {
+    const list = NEWS.filter(x => x.n > from);
+    if (!list.length) return false;
+    const slides = list.flatMap(x => x.slides().map(sl => ({ ...sl, ver: x.ver[EDITION_ID] })));
+    ui.news = { from, page: Math.max(0, Math.min(slides.length - 1, page)), replay, slides };
+    let el = $('#news');
+    if (!el) { el = document.createElement('div'); el.id = 'news'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Neuigkeiten'); document.body.append(el); }
+    el.hidden = false;
+    const p = slides[ui.news.page], last = ui.news.page === slides.length - 1;
+    el.innerHTML = `<div class="news-sparkles" aria-hidden="true">${'✨💛⭐✨💛✨'.match(/./gu).map((c, i) => `<span style="--x:${8 + i * 16}%;--d:${(i * .7).toFixed(1)}s">${c}</span>`).join('')}</div>
+      <div class="news-card">
+        <div class="news-top"><b>✨ Neu in Version ${p.ver}</b><span class="muted">${ui.news.page + 1} von ${slides.length}</span></div>
+        <div class="news-slide" aria-live="polite">${p.art()}<h2>${p.title}</h2><p>${p.text}</p></div>
+        <div class="intro-dots" aria-hidden="true">${slides.map((_, i) => `<span class="${i === ui.news.page ? 'on' : ''}"></span>`).join('')}</div>
+        <div class="intro-nav">
+          ${ui.news.page ? '<button class="big-btn" data-action="news-prev">← Zurück</button>' : '<button class="big-btn" data-action="news-done">Überspringen</button>'}
+          <button class="big-btn primary" data-action="${last ? 'news-done' : 'news-next'}">${last ? `Los geht's! ${TX.paw}` : 'Weiter →'}</button>
+        </div>
+      </div>`;
+    return true;
+  }
+  function closeNews() {
+    const replay = ui.news?.replay;
+    ui.news = null; ui.newsNotice = null;
+    const el = $('#news'); if (el) { el.hidden = true; el.innerHTML = ''; }
+    if (replay) return;
+    state.settings.newsSeen = NEWS_LATEST; save();
+    render();
+    setTimeout(() => { if (pendingHatches().length) showNextHatch(); else checkDaily(); }, 250);
+  }
+  let newsX = null;
+  document.addEventListener('touchstart', ev => { if (ev.target.closest('#news')) newsX = ev.touches[0].clientX; }, { passive: true });
+  document.addEventListener('touchend', ev => {
+    if (newsX == null || !ui.news) return;
+    const dx = ev.changedTouches[0].clientX - newsX; newsX = null;
+    if (Math.abs(dx) > 60) showNews(ui.news.from, ui.news.page + (dx < 0 ? 1 : -1), ui.news.replay);
+  });
+
   // ---------- Tagesgeschenk & Schatztruhe ----------
   // Ein „Geschenk-Tag“ beginnt um 6 Uhr – nach Mitternacht zählt noch der alte Tag.
   const GIFT_AMOUNTS = [2, 2, 3, 3, 4, 4];             // Tag 1–6, Tag 7 = Truhe
@@ -406,7 +484,7 @@
   const giftDay = () => dayKey(Date.now() - 6 * 3600e3);
   function checkDaily() {
     if (state.daily.last === giftDay()) return;
-    if (!$('#intro').hidden || !state.settings.introSeen) return;
+    if (!$('#intro').hidden || !state.settings.introSeen || ui.news) return;
     if (!$('#hatch').hidden || pendingHatches().length || !$('#gift').hidden) return;
     showGift();
   }
@@ -917,9 +995,22 @@
           <div><b>${esc(c.name)}</b> <span class="muted">→ ${esc(kindOf(c).baby)}</span>
           <div class="paws">${paws(c.id)}<span>${esc(nextBabyText(c).replace(/ bis zum.*/, ''))}</span></div></div></div>`).join('')}
       </div>
-      ${animals.length ? `<div class="sec-head"><h2>Deine ${TX.babies}</h2></div>
-        <div class="meadow">${animals.map(a => `<button class="critter" data-action="open-animal" data-id="${a.id}">
-          ${A.draw(a.kind, a.look)}<span>${esc(a.name)}</span><small>${esc(A.KINDS[a.kind]?.baby || '')}</small></button>`).join('')}</div>` : ''}
+      ${animals.length ? (() => {
+        // Wo wohnt wer? Gebiet auf der Wiese, Haus oder Tierhaus – damit niemand „verloren“ wirkt
+        const m = curMap(), at = {}, grp = {};
+        Wd.placeAnimals(m, state.animals).forEach(p => { at[p.id] = `📍 ${Wd.regionById[p.reg]?.name || ''}`; grp[p.id] = 'map'; });
+        Wd.housedAnimals(m, state.animals).forEach(h => { at[h.id] = `🏰 ${h.win.name}`; grp[h.id] = 'house'; });
+        const g = a => grp[a.id] || 'home', n = k => animals.filter(a => g(a) === k).length;
+        const opts = [['all', `Alle ${animals.length}`], ['map', `📍 Auf der Karte ${n('map')}`], ['house', `🏰 Im Haus ${n('house')}`], ['home', `🏡 Im ${TX.home} ${n('home')}`]];
+        const f = opts.some(o => o[0] === ui.critterFilter) ? ui.critterFilter : 'all';
+        const shown = f === 'all' ? animals : animals.filter(a => g(a) === f);
+        return `<div class="sec-head"><h2>Deine ${TX.babies}</h2><span class="muted">${animals.length}</span></div>
+        <div class="chips critter-filter">${opts.map(([k, l]) => `<button class="chip ${f === k ? 'on' : ''}" data-action="critter-filter" data-id="${k}" aria-pressed="${f === k}">${l}</button>`).join('')}</div>
+        <p class="hint" style="margin:4px 4px 8px">${f === 'home' ? `Diese ${TX.babies} sind gerade nicht auf der Karte, sie warten im ${TX.home}. Antippen → „Umziehen“, dann bekommen sie einen Platz.` : 'Unter jedem Namen steht, wo es gerade wohnt. Antippen → „Auf der Karte zeigen“ oder „Umziehen“.'}</p>
+        ${shown.length ? `<div class="meadow">${shown.map(a => `<button class="critter ${g(a) === 'home' ? 'at-home' : ''}" data-action="open-animal" data-id="${a.id}">
+          ${A.draw(a.kind, a.look)}<span>${esc(a.name)}</span><small>${esc(A.KINDS[a.kind]?.baby || '')}</small><small class="where">${esc(at[a.id] || `🏡 ${TX.home} · nicht auf der Karte`)}</small></button>`).join('')}</div>`
+          : `<p class="muted" style="margin:0 4px 14px">Hier ist gerade niemand.</p>`}`;
+      })() : ''}
       <div class="sec-head"><h2>Sammelalbum</h2><span class="muted">${kinds.filter(k => counts[k]).length}/${kinds.length}</span></div>
       <div class="card"><div class="album">${kinds.map(k => `<div class="album-item ${counts[k] ? '' : 'missing'}">
         ${mini(k, latestOfKind(k)?.look)}<b>${esc(A.KINDS[k].baby)}</b><small>${counts[k] ? counts[k] + '×' : 'noch nicht da'}</small></div>`).join('')}</div>
@@ -977,6 +1068,8 @@
         <h3 style="margin-bottom:4px">🛠️ Debug</h3>
         <button class="big-btn soft" data-action="intro-open">📖 Einführung jetzt zeigen</button>
         <button class="big-btn soft" data-action="intro-reset">🔁 Einführung beim nächsten Start wieder zeigen</button>
+        ${NEWS.slice().reverse().map(x => `<button class="big-btn soft" data-action="news-open" data-n="${x.n}">✨ Neuigkeiten von Version ${x.ver[EDITION_ID]} zeigen</button>`).join('')}
+        <button class="big-btn soft" data-action="news-reset">🔁 Neuigkeiten beim nächsten Start wieder zeigen</button>
         <p class="hint">Nur zum Testen. Vor dem Löschen wird automatisch ein Backup gespeichert.</p>
         ${ui.debugBackedUp
           ? `<p><b>✓ Backup gespeichert.</b> Jetzt wirklich alles löschen? Aufgaben, ${TX.creatures}, ${TX.curN}, ${TX.meadow} und Einstellungen sind dann weg.</p>
@@ -1472,6 +1565,8 @@
         <p class="hint" style="margin-top:-4px">Ersetzt, was gerade hier ist (${state.tasks.length} Aufgaben, ${state.animals.length} ${TX.creatures}). Perfekt fürs neue Handy.</p>
         <button class="big-btn soft" data-action="import-animals">${TX.paw} Nur die ${TX.creatures} dazuholen</button>
         <p class="hint" style="margin-top:-4px">Deine Aufgaben bleiben, die ${TX.creatures} aus dem Backup ziehen zusätzlich ein.</p>
+        <button class="big-btn soft" data-action="import-spots">🏡 Nur die Plätze zurückholen</button>
+        <p class="hint" style="margin-top:-4px">Ändert nichts außer den Plätzen: Jedes ${TX.creature} auf der ${TX.meadow} oder im ${TX.home} zieht zurück in das Gebiet, in dem es im Backup gewohnt hat (wenn dort Platz ist).</p>
         <button class="big-btn" data-action="close-sheet">Abbrechen</button>`;
     },
   };
@@ -2051,6 +2146,7 @@
     theme: el => { state.settings.theme = el.dataset.id; save(); render(); },
     calm: () => { state.settings.calm = !state.settings.calm; save(); render(); },
     size: el => { state.settings.size = el.dataset.id; save(); render(); },
+    'critter-filter': el => { ui.critterFilter = el.dataset.id; render(); },
     'search-clear': () => { ui.search = ''; updateSearch(); const i = $('[data-key="search"]'); if (i) { i.value = ''; i.focus(); } },
     season: el => {
       const id = el.dataset.id || '';
@@ -2089,6 +2185,24 @@
     export: () => exportData(),
     import: () => $('#file-in').click(),
     'import-replace': () => { if (pendingImport) { state = sanitizeRewards(migrate(pendingImport)); pendingImport = null; ui.homesNotice = null; migrateHomes(); save(); } closeSheet(); toast(ui.homesNotice ? `Backup geladen 💾 ${ui.homesNotice.moved.length} ${TX.creatures} wohnen jetzt in Gebäuden, ${ui.homesNotice.hidden.length} im ${TX.home}. Niemand ist verloren gegangen.` : 'Backup geladen 💾'); ui.homesNotice = null; },
+    // Nur Plätze aus einem Backup übernehmen: Wesen ziehen zurück in ihr altes Gebiet (Häuser bleiben, wie sie sind)
+    'import-spots': () => {
+      const m = curMap(), old = pendingImport?.world?.maps?.[0]?.animalSpots || {};
+      m.animalSpots ||= {};
+      let back = 0, full = 0;
+      state.animals.forEach(a => {
+        const pin = old[a.id], reg = pin && String(pin).split(':')[0];
+        if (!reg || !m.unlocked?.includes(reg)) return;
+        const wh = whereIs(a.id);
+        if (wh?.type === 'home' || (wh?.type === 'spot' && wh.reg === reg)) return;
+        const free = Wd.freeSpotsIn(m, state.animals, reg);
+        const sp = free.find(x => x.id === pin) || free[0];
+        if (!sp) { full++; return; }
+        m.animalSpots[a.id] = sp.id; delete m.homes?.[a.id]; back++;
+      });
+      pendingImport = null; save(); closeSheet();
+      toast(back ? `${back} ${back > 1 ? TX.creatures + ' sind' : TX.creature + ' ist'} zurück in ${back > 1 ? 'ihrem' : 'seinem'} alten Gebiet 🏡${full ? ` · ${full} ${full > 1 ? 'haben' : 'hat'} dort keinen Platz mehr gefunden` : ''}` : `Alle ${TX.creatures} wohnen schon da, wo sie im Backup waren 🙂`);
+    },
     'import-animals': () => {
       const have = new Set(state.animals.map(a => a.id));
       const neu = (pendingImport?.animals || []).filter(a => a && A.KINDS[a.kind] && !have.has(a.id));
@@ -2102,6 +2216,11 @@
     'intro-prev': () => showIntro(ui.introPage - 1),
     'intro-done': () => closeIntro(),
     'intro-open': () => showIntro(0),
+    'news-next': () => showNews(ui.news.from, ui.news.page + 1, ui.news.replay),
+    'news-prev': () => showNews(ui.news.from, ui.news.page - 1, ui.news.replay),
+    'news-done': () => closeNews(),
+    'news-open': el => showNews(+el.dataset.n - 1, 0, true),
+    'news-reset': () => { state.settings.newsSeen = 0; save(); toast('Beim nächsten Öffnen der App kommen die Neuigkeiten wieder.'); },
     'intro-reset': () => { state.settings.introSeen = false; save(); toast('Beim nächsten Öffnen der App kommt die Einführung wieder.'); },
     // --- Tiere versetzen ---
     'hatch-pick': () => closeHatch('pick'),
@@ -2340,13 +2459,16 @@
   }
   migrateHomes();
   render();
+  if (newsPending() && ui.homesNotice) { ui.newsNotice = ui.homesNotice; ui.homesNotice = null; }  // steht dann in den Neuigkeiten
   if (ui.homesNotice) setTimeout(() => {
+    if (!ui.homesNotice) return;
     const { moved, hidden } = ui.homesNotice; ui.homesNotice = null;
     toast(`Die ${TX.meadow} ist jetzt luftiger 🌿 ${moved.length ? `${moved.length} ${moved.length > 1 ? TX.babies + ' wohnen' : TX.baby + ' wohnt'} jetzt in ${TX.homesDat}. ` : ''}${hidden.length ? `${hidden.length} ${hidden.length > 1 ? 'kuscheln' : 'kuschelt'} im ${TX.home} (siehe unter der Karte). ` : ''}Niemand ist verloren gegangen.`);
   }, 1200);
   // Beim Start: zuerst noch nicht begrüßte Babytiere zeigen, dann das Tagesgeschenk
   setTimeout(() => {
     if (!state.settings.introSeen) showIntro(0);       // allererstes Öffnen: Einführung
+    else if (newsPending()) showNews(state.settings.newsSeen || 0);   // nach einem Update: was ist neu?
     else if (pendingHatches().length) showNextHatch();
     else checkDaily();
   }, 300);
@@ -2357,7 +2479,7 @@
        Alle Daten sind da schon gespeichert (save() nach jeder Änderung). Nicht neu laden, solange ein Fenster offen ist. */
     const hadSW = !!navigator.serviceWorker.controller;
     let updateReady = false;
-    const reloadIfIdle = () => { if (updateReady && !ui.sheet && !ui.overlay && $('#hatch').hidden && $('#gift').hidden && $('#intro').hidden) location.reload(); };
+    const reloadIfIdle = () => { if (updateReady && !ui.sheet && !ui.overlay && $('#hatch').hidden && $('#gift').hidden && $('#intro').hidden && !ui.news) location.reload(); };
     navigator.serviceWorker.addEventListener('controllerchange', () => { if (!hadSW || updateReady) return; updateReady = true; reloadIfIdle(); });
     navigator.serviceWorker.register(ED.swPath || 'sw.js').then(reg => {
       document.addEventListener('visibilitychange', () => { if (!document.hidden) { reloadIfIdle(); reg.update().catch(() => {}); } });

@@ -724,3 +724,60 @@ body.world-full-open { overflow: hidden; }
 .tierhaus-chip svg { width: 44px; height: 44px; }
 .tierhaus-chip.new { border-color: var(--ink); }
 .swatch.auto { display: grid; place-items: center; color: #fff; font-weight: 800; text-shadow: 0 1px 2px rgba(0,0,0,.4); }
+
+/* Wohnort unter dem Namen in der Wesen-Liste */
+.critter .where { display: block; font-size: .72rem; font-weight: 700; color: var(--ink); opacity: .75; line-height: 1.2; margin-top: 2px; overflow-wrap: anywhere; }
+.critter-filter { margin: 0 2px 2px; }
+.critter.at-home { border: 2px dashed var(--line); background: transparent; }
+.critter.at-home svg { opacity: .6; filter: saturate(.6); }
+.critter.at-home .where { color: var(--accent, var(--ink)); opacity: 1; }
+
+/* ---------- Neuigkeiten nach einem Update ---------- */
+#news { position: fixed; inset: 0; z-index: 75; display: grid; place-items: center; padding: calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 12px);
+  background: color-mix(in srgb, var(--ink) 35%, transparent); animation: fade .25s; overflow-y: auto; }
+#news[hidden] { display: none; }
+.news-card { position: relative; width: 100%; max-width: 440px; background: var(--card); border-radius: 26px; padding: 16px 18px 14px;
+  box-shadow: 0 18px 50px rgba(0,0,0,.25); animation: news-in .45s cubic-bezier(.2, 1.4, .4, 1); }
+.news-top { display: flex; justify-content: space-between; align-items: center; min-height: 32px; font-size: .9rem; }
+.news-slide { text-align: center; animation: up .3s ease-out; }
+.news-slide h2 { margin: 10px 0 6px; font-size: 1.3rem; }
+.news-slide p { margin: 0 0 6px; line-height: 1.45; }
+.news-art { position: relative; height: 150px; margin: 6px auto 0; border-radius: 20px; overflow: hidden;
+  background: linear-gradient(#dff0fb, #f4f9fd); display: flex; align-items: flex-end; justify-content: center; gap: 6px; }
+.news-art svg { display: block; }
+.meadow-art .news-hill { position: absolute; left: -10%; right: -10%; bottom: -60px; height: 110px; border-radius: 50%; background: #bfe3b4; }
+.news-hop { position: relative; width: 78px; height: 78px; margin-bottom: 18px; animation: news-hop 1.6s ease-in-out infinite; animation-delay: var(--d); }
+.house-art { align-items: center; }
+.news-house { width: 150px; height: 120px; position: relative; z-index: 2; }
+.news-house svg { width: 100%; height: 100%; }
+.news-peek { position: absolute; width: 58px; height: 58px; left: calc(50% - 29px); top: 18px; z-index: 1; animation: news-peek 2.4s ease-in-out infinite; }
+.steps-art { align-items: center; gap: 4px; }
+.news-step { width: 76px; height: 92px; border-radius: 16px; background: var(--card); box-shadow: 0 3px 10px rgba(0,0,0,.08); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  animation: news-glow 3s ease-in-out infinite; animation-delay: var(--d); }
+.news-step svg { width: 50px; height: 50px; }
+.news-step i { font-style: normal; font-size: 2rem; line-height: 50px; }
+.news-step b { font-size: .78rem; }
+.news-arrow { font-weight: 800; opacity: .5; }
+.flag-art { align-items: center; }
+.flag-art svg { width: 150px; height: 125px; }
+.news-flag { transform-origin: 31px 18px; animation: flag-wave 2s ease-in-out infinite, news-hue 6s linear infinite; fill: #e57373; }
+.news-flag path { fill: inherit; }
+.shop-art { align-items: center; gap: 14px; }
+.news-pop { width: 130px; height: 110px; animation: news-bob 2.2s ease-in-out infinite; animation-delay: var(--d); }
+.news-pop svg { width: 100%; height: 100%; }
+.fur-art { align-items: center; }
+.news-fur { position: absolute; width: 110px; height: 110px; left: calc(50% - 55px); top: 20px; opacity: 0;
+  animation: news-fur calc(var(--n) * 1.4s) infinite; animation-delay: calc(var(--i) * 1.4s); }
+.news-sparkles { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+.news-sparkles span { position: absolute; left: var(--x); bottom: -30px; font-size: 1.3rem; animation: news-float 7s linear infinite; animation-delay: var(--d); opacity: .9; }
+@keyframes news-in { from { transform: scale(.85) translateY(20px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes news-hop { 0%, 100% { transform: translateY(0); } 30% { transform: translateY(-26px) rotate(-6deg); } 50% { transform: translateY(0) scaleY(.92); } 65% { transform: translateY(-10px) rotate(4deg); } }
+@keyframes news-peek { 0%, 15%, 100% { transform: translateY(40px); } 35%, 75% { transform: translateY(0); } 55% { transform: translateY(-4px) rotate(-5deg); } }
+@keyframes news-glow { 0%, 25%, 100% { transform: none; box-shadow: 0 3px 10px rgba(0,0,0,.08); } 10% { transform: scale(1.12); box-shadow: 0 0 0 3px var(--accent), 0 6px 16px rgba(0,0,0,.15); } }
+@keyframes news-hue { from { filter: hue-rotate(0deg); } to { filter: hue-rotate(360deg); } }
+@keyframes news-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+@keyframes news-fur { 0% { opacity: 0; transform: scale(.85); } 8%, 30% { opacity: 1; transform: none; } 38%, 100% { opacity: 0; transform: scale(.9); } }
+@keyframes news-float { from { transform: translateY(0) rotate(0); opacity: 0; } 10% { opacity: .9; } to { transform: translateY(-110vh) rotate(180deg); opacity: 0; } }
+.calm #news *, .calm #news { animation: none !important; }
+.calm .news-fur { opacity: 0; } .calm .news-fur:first-child { opacity: 1; }
+.calm .news-sparkles { display: none; }

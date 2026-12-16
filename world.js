@@ -1402,7 +1402,10 @@
     const rest = animals.filter(a => !done.has(a.id));
     const freeN = spots.length - used.size;   // Achtung: slice(-0) wäre die ganze Liste → bei voller Wiese gar nichts verteilen
     (freeN > 0 ? rest.slice(-freeN) : []).forEach(a => {
-      let h = hashId(a.id) % spots.length;
+      // Gab es den gespeicherten Platz nicht mehr (z. B. weniger Plätze pro Gebiet), zuerst im selben Gebiet bleiben
+      const reg = String(assign[a.id] || '').split(':')[0];
+      const same = reg ? spots.map((sp, k) => k).filter(k => spots[k].reg === reg && !used.has(k)) : [];
+      let h = same.length ? same[hashId(a.id) % same.length] : hashId(a.id) % spots.length;
       while (used.has(h)) h = (h + 1) % spots.length;
       used.add(h);
       out.push({ a, sp: spots[h], i: animals.indexOf(a) });
@@ -1419,6 +1422,11 @@
   const freeAnimalSpot = (map, animals) => {
     const taken = new Set(placeAnimals(map, animals).map(p => p.spot));
     return spotList(openRegsOf(map)).find(s => !taken.has(s.id)) || null;
+  };
+  // freie Wiesenplätze in einem bestimmten Gebiet
+  const freeSpotsIn = (map, animals, reg) => {
+    const taken = new Set(placeAnimals(map, animals).map(p => p.spot));
+    return spotList(openRegsOf(map)).filter(s => s.reg === reg && !taken.has(s.id));
   };
   // Plätze insgesamt: mit Liste der offenen Gebiete genau gezählt (Wassergebiete haben weniger), mit Zahl geschätzt
   const animalCapacity = open => Array.isArray(open) ? openRegsOf({ unlocked: open }).reduce((n, r) => n + regionSpots(r).length, 0) : open * SPOTS_PER_REGION;
@@ -1759,6 +1767,6 @@
     RW, H, GADGETS: G, GROUPS, SLOTS, slotById, REGIONS, regionById, START_REGIONS, regionPrice, nextRegion, FINDS, byId, findById,
     canUnlock, choosableRegions, lockedRegions, regionNeed, landPreview, shownRegions,
     world, preview, previewFind, regionPreview, randomFind, timeOfDay, season, setSeason, curSeason, chest, animalCapacity, SPOTS_PER_REGION,
-    placeAnimals, freeAnimalSpot, homeWindows, homeBuildings, homeSeats, buildingsWith, housedAnimals, freeWindows, onMeadow, SEATS_PER_WIN,
+    placeAnimals, freeAnimalSpot, freeSpotsIn, homeWindows, homeBuildings, homeSeats, buildingsWith, housedAnimals, freeWindows, onMeadow, SEATS_PER_WIN,
   };
 })();

@@ -33,6 +33,9 @@ window.EDITION = (function () {
           { name: 'rosé', main: '#fbe3ec', mane: [ROSE, '#f6c6d8', '#ffffff'], muzzle: '#f8d0dc', horn: GOLD },
           { name: 'lavendel', main: '#ece4f8', mane: [LILA, ROSA, '#ffe6f2'], muzzle: '#f4e4f0', horn: '#f6e3a8' },
           { name: 'mondsilber', main: '#e8edf4', mane: ['#9ab0d8', '#d8c8f0', '#ffffff'], muzzle: '#f0e4ee', horn: '#e6ecf6' },
+          { name: 'minze', main: '#e4f6ee', mane: [MINZE, HIMMEL, ROSA], muzzle: '#f4e8ee', horn: GOLD },
+          { name: 'pfirsich', main: '#fde8d8', mane: [PFIRSICH, ROSE, '#fff0b8'], muzzle: '#fbdcd8', horn: GOLD },
+          { name: 'Sternennacht', main: '#c4c8ec', mane: ['#7a86c8', FLIEDER, '#fff0b8'], muzzle: '#ece4f4', horn: '#f6e3a8' },
         ],
         anchors: STD,
         draw: f => `
@@ -55,6 +58,9 @@ window.EDITION = (function () {
           { name: 'rosa', main: '#f6b8cc', belly: '#fff0e4', wing: '#ee9ab4', spike: FLIEDER },
           { name: 'flieder', main: '#cdb4ec', belly: '#f8eefc', wing: '#b89ae0', spike: GOLD },
           { name: 'himmelblau', main: '#a8cff0', belly: '#f0f6fc', wing: '#8fbbe4', spike: ROSA },
+          { name: 'pfirsich', main: PFIRSICH, belly: '#fff6e8', wing: '#f6c08a', spike: MINZE },
+          { name: 'mondsilber', main: '#dfe4ee', belly: '#f8f9fc', wing: '#c4cce0', spike: LILA },
+          { name: 'goldig', main: '#f6dc98', belly: '#fff8e0', wing: '#ecc870', spike: ROSA },
         ],
         anchors: STD,
         draw: f => `
@@ -78,6 +84,9 @@ window.EDITION = (function () {
           { name: 'Fliederfee', hair: '#9a7ac8', dress: '#e0d0f6', wing: '#fde6f2' },
           { name: 'Sonnenfee', hair: '#f2c35e', dress: '#fff0b8', wing: '#e8f6ff' },
           { name: 'Waldfee', hair: '#8a5a3c', dress: '#c8ecd4', wing: '#fff0f6' },
+          { name: 'Meerfee', hair: '#5aa8c8', dress: '#c8ecf6', wing: '#fff0f6' },
+          { name: 'Sternenfee', hair: '#4a4a7a', dress: '#d8d4f4', wing: '#fff8d8' },
+          { name: 'Pfirsichfee', hair: '#e8805a', dress: '#ffe0cc', wing: '#e8f6ff' },
         ],
         anchors: { hat: [22, .9], neck: [66, 40, 60], bow: [66, 26], flower: [32, 30], hold: [36, 82] },
         draw: f => `
@@ -102,6 +111,9 @@ window.EDITION = (function () {
           { name: 'gold', head: '#fff6e8', body: '#f2c890', wing: '#e8b070', beak: '#f2b01e' },
           { name: 'schneeweiß', head: '#ffffff', body: '#e8e0f0', wing: '#d0c4e4', beak: GOLD },
           { name: 'rosé', head: '#fff4f6', body: '#f6c6d0', wing: '#e8a8b8', beak: GOLD },
+          { name: 'lavendel', head: '#fbf6ff', body: '#dccaf0', wing: '#c4aee4', beak: GOLD },
+          { name: 'himmelblau', head: '#f6fbff', body: '#c8def4', wing: '#a8c8ea', beak: GOLD },
+          { name: 'minze', head: '#f6fffb', body: '#c4ecdc', wing: '#9ed8c0', beak: GOLD },
         ],
         anchors: STD,
         draw: f => `
@@ -121,6 +133,8 @@ window.EDITION = (function () {
           { name: 'Morgenrot', main: '#ffc0a8', flame: ['#ff8a7a', '#ffd27a'], wing: '#ffa894' },
           { name: 'Rosengold', main: '#f8cac4', flame: [ROSE, GOLD], wing: '#f0a8b0' },
           { name: 'Fliederglut', main: '#e2cbf2', flame: [LILA, ROSA], wing: '#cfb0e8' },
+          { name: 'Meeresglut', main: '#c8eef0', flame: [HIMMEL, MINZE], wing: '#a8dce0' },
+          { name: 'Sonnengold', main: '#ffe4a8', flame: ['#ffb870', GOLD], wing: '#f6c880' },
         ],
         anchors: { hat: [23, .85], neck: [63, 31, 69], bow: [62, 28], flower: [37, 29], hold: [50, 76] },
         draw: f => `
@@ -143,6 +157,9 @@ window.EDITION = (function () {
           { name: 'Wolkenweiß', main: '#fbfbff', mane: '#cfe0f6', muzzle: '#f2e6f0', wing: '#ffffff' },
           { name: 'Himmelblau', main: '#dcecfb', mane: '#a8c8f0', muzzle: '#f0e8f4', wing: '#f4f9ff' },
           { name: 'Rosenwolke', main: '#fbe0e8', mane: ROSE, muzzle: '#f8d4de', wing: '#fff4f8' },
+          { name: 'Flieder', main: '#ece0f8', mane: LILA, muzzle: '#f4e4f0', wing: '#faf6ff' },
+          { name: 'Minzwolke', main: '#e2f6ee', mane: '#8fcfb4', muzzle: '#f2e6ee', wing: '#f6fffb' },
+          { name: 'Nachthimmel', main: '#a4aed4', mane: '#5a6498', muzzle: '#dcd4e8', wing: '#e8ecfa' },
         ],
         anchors: STD,
         draw: f => `
@@ -160,6 +177,9 @@ window.EDITION = (function () {
           { name: 'Kirschblüte', main: '#f8c8d4', light: '#fff6f8', mark: '#e07a9a' },
           { name: 'Mondweiß', main: '#f4f2fa', light: '#ffffff', mark: LILA },
           { name: 'Lavendel', main: '#d8c4f0', light: '#f8f2fe', mark: ROSE },
+          { name: 'Sonnenfuchs', main: '#ffd8a8', light: '#fff8ee', mark: '#f08a5a' },
+          { name: 'Meeresgeist', main: '#c8e4f4', light: '#f6fbff', mark: '#6aa8d0' },
+          { name: 'Minzgeist', main: '#c8ecdc', light: '#f6fdf9', mark: '#5aa888' },
         ],
         anchors: STD,
         draw: f => [-30, 10, 50].map(rot => `<ellipse cx="80" cy="76" rx="8" ry="17" transform="rotate(${rot} 72 88)" fill="${f.main}" ${OL}/>
@@ -180,6 +200,9 @@ window.EDITION = (function () {
           { name: 'Silber', main: '#eef0f8', inner: '#f6c6d8', belly: '#ffffff' },
           { name: 'Flieder', main: '#e2d4f4', inner: '#f8d0e0', belly: '#faf4fe' },
           { name: 'Nachtblau', main: '#b8c4e8', inner: '#f0c8e0', belly: '#eef0fa' },
+          { name: 'Pfirsich', main: '#fde2cc', inner: '#f8c8c8', belly: '#fff8f2' },
+          { name: 'Minze', main: '#d8f0e6', inner: '#f6d0dc', belly: '#f6fcf9' },
+          { name: 'Rosé', main: '#f8d4e0', inner: '#f2b0c4', belly: '#fff4f8' },
         ],
         anchors: STD,
         draw: f => `
@@ -202,6 +225,9 @@ window.EDITION = (function () {
           { name: 'Zuckerwatte', main: '#fbe0ea', belly: '#fff6f8', wing: [FLIEDER, HIMMEL] },
           { name: 'Cremeweiß', main: '#fdf6ec', belly: '#ffffff', wing: [ROSA, '#ffe08a'] },
           { name: 'Wolkengrau', main: '#d8d8e4', belly: '#f4f4f8', wing: [MINZE, ROSA] },
+          { name: 'Pfirsich', main: '#ffe0c8', belly: '#fff8f0', wing: [MINZE, '#fff0b8'] },
+          { name: 'Mitternacht', main: '#8e94bc', belly: '#dcdff2', wing: [FLIEDER, '#fff0b8'] },
+          { name: 'Minze', main: '#d4f0e4', belly: '#f6fdf9', wing: [ROSA, HIMMEL] },
         ],
         anchors: STD,
         draw: f => `
@@ -227,6 +253,9 @@ window.EDITION = (function () {
           { name: 'Rosenkappe', cap: ROSE, body: '#fff4ea' },
           { name: 'Fliederkappe', cap: LILA, body: '#fff6f0' },
           { name: 'Himmelskappe', cap: '#7fb8e0', body: '#fff8f2' },
+          { name: 'Minzkappe', cap: '#7cc8a0', body: '#fff6f0' },
+          { name: 'Goldkappe', cap: '#f2b84a', body: '#fff8f2' },
+          { name: 'Fliegenpilz', cap: '#e86a6a', body: '#fff6f0' },
         ],
         anchors: { hat: [8, .8], neck: [74, 32, 68], bow: [70, 22], flower: [30, 22], hold: [50, 84] },
         draw: f => `
@@ -244,6 +273,9 @@ window.EDITION = (function () {
           { name: 'Haselnuss', main: '#d8b89c', face: '#fff3e8', wing: '#c49a7c', glasses: false },
           { name: 'Schneeeule', main: '#f6f4f8', face: '#ffffff', wing: '#e0dce8', glasses: false },
           { name: 'Professorin', main: '#c8b0e0', face: '#f8f0fe', wing: '#b098d0', glasses: true },
+          { name: 'Rosenfeder', main: '#f2c4d0', face: '#fff4f6', wing: '#e0a8b8', glasses: false },
+          { name: 'Sternkundlerin', main: '#9aa8d8', face: '#eef0fa', wing: '#8090c4', glasses: true },
+          { name: 'Minzeule', main: '#bfe6d6', face: '#f6fdf9', wing: '#98d0b8', glasses: false },
         ],
         anchors: { hat: [20, 1], neck: [70, 28, 72], bow: [68, 26], flower: [32, 26], hold: [50, 84] },
         draw: f => `
@@ -268,6 +300,8 @@ window.EDITION = (function () {
           { name: 'lavendel', main: '#c4b4e6', mane: [HIMMEL, ROSA, '#fff0b8'], horn: GOLD, feet: '#f6c08a' },
           { name: 'nebelgrau', main: '#b4bccc', mane: [MINZE, HIMMEL, FLIEDER], horn: '#f6e3a8', feet: '#f4b896' },
           { name: 'mitternacht', main: '#7a86b8', mane: [FLIEDER, ROSA, HIMMEL], horn: '#e6ecf6', feet: '#f6c08a' },
+          { name: 'rosé', main: '#f2c4d4', mane: [HIMMEL, FLIEDER, '#fff0b8'], horn: GOLD, feet: '#f6c08a' },
+          { name: 'minze', main: '#a8dcc8', mane: [ROSA, FLIEDER, '#fff0b8'], horn: GOLD, feet: '#f6c08a' },
         ],
         anchors: { hat: [26, 1], neck: [69, 22, 78], bow: [68, 32], flower: [32, 34] },
         draw: f => `
@@ -380,6 +414,25 @@ window.EDITION = (function () {
   // ======================= Feenwelt: Gebiete, Landschaft, Laden, Fundstücke =======================
   function world(H) {
     const { RW, OL, DWOOD, WATER, flower, canopy, trunk, books, shelfBooks, prng, dots, decid, starfig } = H;
+    // Echte kleine Rosen statt Punkten: gleiche Parameter wie dots(). Jede Rose hat äußere Blätter, eine dunklere
+    // Spirale in der Mitte, einen Glanzpunkt und zwei Laubblätter; Größe und Drehung variieren leicht.
+    const tint = (hex, f) => { const n = parseInt(hex.slice(1), 16); return '#' + [16, 8, 0].map(b => { const v = (n >> b) & 255; return Math.round(f < 1 ? v * f : v + (255 - v) * (f - 1)).toString(16).padStart(2, '0'); }).join(''); };
+    const roses = (seed, n, col, rad, cx, cy, rx, ry) => {
+      const r = prng(seed), hex = /^#[0-9a-f]{6}$/i.test(col), deep = hex ? tint(col, .8) : col, back = hex ? tint(col, .88) : col, lite = hex ? tint(col, 1.35) : '#fff';
+      const ps = [];
+      for (let i = 0; i < n; i++) ps.push([cx + (r() - .5) * 2 * rx, cy + (r() - .5) * 2 * ry, rad * (.85 + r() * .3), r() * 360]);
+      const F = v => v.toFixed(2);
+      let leaves = '', blooms = '';
+      ps.forEach(([x, y, k, a]) => {
+        leaves += `<g transform="translate(${F(x)} ${F(y)}) rotate(${a.toFixed(0)})"><path d="M0 0 Q${F(k * 1.1)} ${F(-k * .55)} ${F(k * 1.85)} 0 Q${F(k * 1.1)} ${F(k * .55)} 0 0 Z M0 0 Q${F(-k * .9)} ${F(k * .5)} ${F(-k * 1.6)} ${F(k * .35)} Q${F(-k * .95)} ${F(-k * .2)} 0 0 Z" fill="#5c9a74"/></g>`;
+        blooms += `<g transform="translate(${F(x)} ${F(y)}) rotate(${a.toFixed(0)})">`
+          + `<path d="M${F(-k)} ${F(k * .1)} Q${F(-k * 1.05)} ${F(-k * .85)} 0 ${F(-k * .95)} Q${F(k * 1.05)} ${F(-k * .85)} ${F(k)} ${F(k * .1)} Q${F(k * .7)} ${F(k * .95)} 0 ${F(k * .95)} Q${F(-k * .7)} ${F(k * .95)} ${F(-k)} ${F(k * .1)} Z" fill="${back}"/>`
+          + `<circle r="${F(k * .74)}" fill="${col}"/>`
+          + `<path d="M${F(-k * .5)} ${F(k * .08)} A${F(k * .5)} ${F(k * .5)} 0 1 1 ${F(k * .28)} ${F(k * .44)} M${F(-k * .2)} ${F(-k * .05)} A${F(k * .22)} ${F(k * .22)} 0 1 1 ${F(k * .12)} ${F(k * .2)}" stroke="${deep}" stroke-width="${F(k * .12)}" opacity=".9" fill="none" stroke-linecap="round"/>`
+          + `<circle cx="${F(-k * .34)}" cy="${F(-k * .4)}" r="${F(k * .2)}" fill="${lite}" opacity=".7"/></g>`;
+      });
+      return leaves + blooms;
+    };
     const sp = (x, y, s = 1, c = '#fff') => `<path d="M${x} ${y - 4 * s} L${x + 1.2 * s} ${y - 1.2 * s} L${x + 4 * s} ${y} L${x + 1.2 * s} ${y + 1.2 * s} L${x} ${y + 4 * s} L${x - 1.2 * s} ${y + 1.2 * s} L${x - 4 * s} ${y} L${x - 1.2 * s} ${y - 1.2 * s} Z" fill="${c}"/>`;
     // ausgewogene Pastellpalette: nur ein Rosa, dazu Mint, Salbei, Lavendel, Butter, Himmel, Pfirsich
     const PASTELL = ['#bfe5cf', '#d4c8f0', '#f6c6d6', '#a9d4b4', '#f6e3a6', '#bcdcf2', '#f9d2b8', '#c8e6c0'];
@@ -391,7 +444,7 @@ window.EDITION = (function () {
     const crystal = (x, y, s, col) => `<g transform="translate(${x} ${y}) scale(${s})">
       <path d="M-10 0 L-12 -14 L-7 -22 L-3 -12 L-1 0 Z" fill="${col}" opacity=".9"/><path d="M-4 0 L-3 -26 L3 -36 L8 -26 L6 0 Z" fill="${col}"/>
       <path d="M3 -36 L3 0 L6 0 L8 -26 Z" fill="#fff" opacity=".35"/><path d="M5 0 L9 -16 L14 -12 L12 0 Z" fill="${col}" opacity=".85"/></g>`;
-    const roseBush = (x, y, s, seed, n = 5) => `<g transform="translate(${x} ${y}) scale(${s})">${canopy(0, -10, 16, 10, '#5a9a78', seed, 7)}${dots(seed + 1, n, ROSE, 2.6, 0, -12, 13, 7)}${dots(seed + 2, Math.ceil(n / 2), '#ffd8b8', 2, 0, -12, 13, 7)}</g>`;
+    const roseBush = (x, y, s, seed, n = 5) => `<g transform="translate(${x} ${y}) scale(${s})">${canopy(0, -10, 16, 10, '#5a9a78', seed, 7)}${roses(seed + 1, n, ROSE, 2.6, 0, -12, 13, 7)}${roses(seed + 2, Math.ceil(n / 2), '#ffd8b8', 2, 0, -12, 13, 7)}</g>`;
     const cloud = (x, y, s, o = .95) => `<g transform="translate(${x} ${y}) scale(${s})" opacity="${o}"><ellipse cx="0" cy="4" rx="26" ry="8" fill="#fff"/><circle cx="-10" cy="-1" r="10" fill="#fff"/><circle cx="6" cy="-4" r="12" fill="#fff"/><circle cx="18" cy="2" r="8" fill="#fff"/></g>`;
     const castle = (x, y, s, wall = '#f4f2fb', roof = '#a99ad8') => `<g transform="translate(${x} ${y}) scale(${s})">
       <rect x="-26" y="-30" width="52" height="30" fill="${wall}"/><rect x="-34" y="-46" width="14" height="46" fill="${wall}"/><rect x="20" y="-46" width="14" height="46" fill="${wall}"/><rect x="-7" y="-56" width="14" height="30" fill="${wall}"/>
@@ -406,7 +459,7 @@ window.EDITION = (function () {
       maerchenwald: { mid: pastelTrees, front: ctx => [40, 150, 300].map(dx => mushroom(ctx.X + dx, 230 + ctx.r() * 14, .9, CAPS[Math.floor(ctx.r() * CAPS.length)])).join('') +
           (ctx.has('funkelbach') ? creekP(`M${ctx.X + 110} 176 Q${ctx.X + 60} 200 ${ctx.X + 140} 222 T${ctx.X + 90} 262`, 9) : ''),
         glow: ctx => ctx.night || ctx.has('gluehwuermchen') ? fireflies(ctx, ctx.night ? 14 : 6) : '' },
-      rosengarten: { mid: ctx => { let s = ''; for (let x = ctx.X + 20; x < ctx.X + RW; x += 40) s += roseBush(x, 196, .9, Math.floor(x), ctx.has('rosenmeer') ? 9 : 5); return s + `<path d="M${ctx.X + 150} 214 V180 Q${ctx.X + 180} 150 ${ctx.X + 210} 180 V214" stroke="#fff" stroke-width="5" fill="none"/>` + dots(Math.floor(ctx.X), 10, ROSE, 2.4, ctx.X + 180, 172, 28, 14); },
+      rosengarten: { mid: ctx => { let s = ''; for (let x = ctx.X + 20; x < ctx.X + RW; x += 40) s += roseBush(x, 196, .9, Math.floor(x), ctx.has('rosenmeer') ? 9 : 5); return s + `<path d="M${ctx.X + 150} 214 V180 Q${ctx.X + 180} 150 ${ctx.X + 210} 180 V214" stroke="#fff" stroke-width="5" fill="none"/>` + roses(Math.floor(ctx.X), 10, ROSE, 2.4, ctx.X + 180, 172, 28, 14); },
         front: ctx => roseBush(ctx.X + 60, 246, 1, 7, ctx.has('rosenmeer') ? 10 : 6) + roseBush(ctx.X + 300, 248, 1.1, 9, ctx.has('rosenmeer') ? 10 : 6) },
       kristallhoehle: { back: ctx => `<ellipse cx="${ctx.X + 180}" cy="170" rx="44" ry="34" fill="#5a4a7a"/>` + crystal(ctx.X + 150, 176, 1, '#d8b8f8') + crystal(ctx.X + 210, 178, .8, '#b8e4f0'),
         mid: ctx => [30, 110, 260, 330].map((dx, i) => crystal(ctx.X + dx, 196 + (i % 2) * 6, .7 + (i % 2) * .3, [FLIEDER, MINZE, '#a8d8f0', '#f6c6d6'][i])).join(''),
@@ -546,12 +599,23 @@ window.EDITION = (function () {
         back: ctx => {
           const X = ctx.X + 180, B = 178, W = '#fde6ee';
           const dome = (x, w, h, y) => `<rect x="${x - w / 2}" y="${y - h}" width="${w}" height="${h}" fill="${W}"/><path d="M${x - w / 2 - 2} ${y - h} Q${x - w / 2} ${y - h - w} ${x} ${y - h - w * 1.3} Q${x + w / 2} ${y - h - w} ${x + w / 2 + 2} ${y - h} Z" fill="${ROSE}"/><path d="M${x} ${y - h - w * 1.3} v-6" stroke="${GOLD}" stroke-width="1.2"/><circle cx="${x}" cy="${y - h - w * 1.3 - 6}" r="1.8" fill="${GOLD}"/><rect x="${x - 2}" y="${y - h + 8}" width="4" height="7" rx="2" fill="#ffe8a8"/>`;
+          // Kletterrosen: geschwungene Ranken mit Blättern an beiden Ecken des Schlosses
+          const vine = (vx, d) => {
+            let v = '';
+            [[-6, 0], [5, .5], [-1, 1]].forEach(([dx, ph], j) => {
+              const x0 = vx + dx * d, pts = [];
+              for (let t = 0; t <= 6; t++) pts.push([x0 + Math.sin(t * 1.3 + ph * 3) * 3.2 * d, B - t * (5.4 + j)]);
+              v += `<path d="M${pts.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' L')}" stroke="#4f8a64" stroke-width=".8" fill="none" stroke-linejoin="round"/>`;
+              pts.slice(1).forEach(([px, py], t) => { const sd = t % 2 ? 1 : -1; v += `<path d="M${px.toFixed(1)} ${py.toFixed(1)} q${(2.2 * sd).toFixed(1)} -2.4 ${(4.2 * sd).toFixed(1)} -.6 q${(-2 * sd).toFixed(1)} 1.8 ${(-4.2 * sd).toFixed(1)} .6 Z" fill="#62a07a"/>`; });
+            });
+            return v;
+          };
           let s = `<rect x="${X - 46}" y="${B - 40}" width="92" height="40" fill="${W}"/><path d="M${X - 50} ${B - 40} L${X} ${B - 70} L${X + 50} ${B - 40} Z" fill="${ROSA}"/>`
             + `<path d="M${X} ${B - 46} C${X - 12} ${B - 54} ${X - 8} ${B - 66} ${X} ${B - 58} C${X + 8} ${B - 66} ${X + 12} ${B - 54} ${X} ${B - 46} Z" fill="${ROSE}"/>`
             + `<path d="M${X - 8} ${B} v-16 a8 8 0 0 1 16 0 v16 Z" fill="#c8a0c0"/><path d="M${X - 26} ${B - 30} h52" stroke="#fff" stroke-width="2"/>`
             + [-30, -18, 18, 30].map(dx => `<path d="M${X + dx - 3} ${B - 14} v-6 a3 3 0 0 1 6 0 v6 Z" fill="#ffe8a8"/>`).join('');
           s += dome(X - 56, 22, 62, B) + dome(X + 56, 22, 62, B);
-          s += dots(91, 22, ROSE, 2.2, X - 46, B - 16, 14, 18) + dots(92, 22, ROSE, 2.2, X + 46, B - 16, 14, 18) + dots(93, 14, '#6aaa88', 2.4, X - 50, B - 10, 12, 12) + dots(94, 14, '#6aaa88', 2.4, X + 50, B - 10, 12, 12);
+          s += vine(X - 46, -1) + vine(X + 46, 1) + roses(91, 22, ROSE, 2.2, X - 46, B - 16, 14, 18) + roses(92, 22, ROSE, 2.2, X + 46, B - 16, 14, 18);
           return s;
         } },
 
@@ -563,7 +627,7 @@ window.EDITION = (function () {
           let s = `<path d="M${X} 200 V160 Q${X + 30} 140 ${X + 60} 156 Q${X + 90} 138 ${X + 130} 152 Q${X + 170} 136 ${X + 210} 150 Q${X + 250} 138 ${X + 290} 152 Q${X + 330} 140 ${X + RW} 158 V200 Z" fill="#4f8a6a"/>`;
           s += `<path d="M${X} 200 V172 Q${X + 60} 160 ${X + 120} 170 Q${X + 200} 158 ${X + 260} 170 Q${X + 320} 160 ${X + RW} 172 V200 Z" fill="#3f7a5e"/>`;
           for (let i = 0; i < 14; i++) { const x = X + 12 + i * 25, y = 160 + (i % 3) * 10; s += `<path d="M${x} ${y} q6 -6 10 0 q-4 4 -8 2" stroke="#2f5a46" stroke-width="1.2" fill="none"/>`; }
-          return s + dots(85, 26, ROSE, 2.8, X + 180, 170, 175, 20) + dots(86, 12, '#fbe0ea', 2.2, X + 180, 176, 170, 16);
+          return s + roses(85, 26, ROSE, 2.8, X + 180, 170, 175, 20) + roses(86, 12, '#fbe0ea', 2.2, X + 180, 176, 170, 16);
         } } },
 
       // ★★ Regenbogenfälle: hoher Wasserfall zwischen Felsen, ein fester Regenbogen, Gischt
@@ -794,10 +858,10 @@ window.EDITION = (function () {
       g('apfelbluete', 'Apfelblütenbaum', 'baeume', 6, c => decid(c, { h: 20, tw: 7, bark: '#7a5a60', rx: 22, ry: 17, col: '#9ad09a', autumn: '#f0b878', spring: '#fbe0ea', seed: 371, n: 10, fork: true, extra: () => dots(372, 10, ROSE, 2, 0, -34, 18, 10) })),
       // Rosen
       g('rosenbusch', 'Rosenbusch', 'rosen', 4, () => roseBush(0, 0, 1.1, 401, 7)),
-      g('rosenbogen', 'Rosenbogen', 'rosen', 12, () => `<path d="M-20 0 V-30 Q0 -56 20 -30 V0" stroke="#fff" stroke-width="4" fill="none"/>` + canopy(-20, -26, 6, 10, '#6aaa88', 411, 5) + canopy(20, -26, 6, 10, '#6aaa88', 412, 5) + canopy(0, -46, 14, 5, '#6aaa88', 413, 6) + dots(414, 12, ROSE, 2.4, 0, -36, 20, 14)),
+      g('rosenbogen', 'Rosenbogen', 'rosen', 12, () => `<path d="M-20 0 V-30 Q0 -56 20 -30 V0" stroke="#fff" stroke-width="4" fill="none"/>` + canopy(-20, -26, 6, 10, '#6aaa88', 411, 5) + canopy(20, -26, 6, 10, '#6aaa88', 412, 5) + canopy(0, -46, 14, 5, '#6aaa88', 413, 6) + roses(414, 12, ROSE, 2.4, 0, -36, 20, 14)),
       g('rosenlaube', 'Rosenlaube mit Bank', 'rosen', 14, () => `<rect x="-18" y="-12" width="36" height="4" rx="1.5" fill="#fff"/><rect x="-16" y="-8" width="3" height="8" fill="#e8d8e8"/><rect x="13" y="-8" width="3" height="8" fill="#e8d8e8"/>
-        <path d="M-24 0 V-34 Q0 -60 24 -34 V0" stroke="#fff" stroke-width="3" fill="none"/>` + dots(421, 16, ROSE, 2.2, 0, -40, 22, 16) + dots(422, 8, '#fff0f6', 1.8, 0, -40, 22, 16)),
-      g('rosenhecke', 'Rosenhecke', 'rosen', 6, () => canopy(0, -10, 28, 10, '#5a9a78', 431, 9) + dots(432, 12, ROSE, 2.4, 0, -12, 24, 7)),
+        <path d="M-24 0 V-34 Q0 -60 24 -34 V0" stroke="#fff" stroke-width="3" fill="none"/>` + roses(421, 16, ROSE, 2.2, 0, -40, 22, 16) + roses(422, 8, '#fff0f6', 1.8, 0, -40, 22, 16)),
+      g('rosenhecke', 'Rosenhecke', 'rosen', 6, () => canopy(0, -10, 28, 10, '#5a9a78', 431, 9) + roses(432, 12, ROSE, 2.4, 0, -12, 24, 7)),
       g('rosentopf', 'Rose im Topf', 'rosen', 3, () => `<path d="M-8 0 h16 l2 -12 h-20 Z" fill="#f0c8b8"/><path d="M0 -12 v-14" stroke="${DBLATT}" stroke-width="2"/><circle cx="0" cy="-28" r="6" fill="${ROSE}" ${OL}/>`),
       g('zauberrose', 'Zauberrose unter Glas', 'rosen', 12, () => `<path d="M-10 0 h20 v-4 h-20 Z" fill="#c8a0c0"/><path d="M-9 -4 V-30 a9 9 0 0 1 18 0 V-4 Z" fill="#e8f4fc" opacity=".55" stroke="#fff" stroke-width="1.2"/>
         <path d="M0 -6 v-14" stroke="${DBLATT}" stroke-width="1.6"/><circle cx="0" cy="-22" r="4.6" fill="#e05a8a"/>${sp(6, -30, .5, GOLD)}`),
@@ -874,15 +938,15 @@ window.EDITION = (function () {
       g('ginkgo', 'Ginkgo', 'baeume', 8, c => trunk(32, 6, '#9a8070') + (c.sea === 'winter' ? '' : canopy(0, -46, 15, 20, c.sea === 'herbst' ? '#f6e3a6' : '#bfe5a8', 571, 10))),
       g('drachenbaum', 'Drachenblutbaum', 'baeume', 11, () => `<path d="M-3 0 V-24 M3 0 V-24" stroke="#a89080" stroke-width="5"/><path d="M0 -24 L-16 -36 M0 -24 L16 -36 M0 -24 V-38" stroke="#a89080" stroke-width="4" stroke-linecap="round"/><ellipse cx="0" cy="-44" rx="28" ry="8" fill="#7fb8a0"/><ellipse cx="0" cy="-48" rx="22" ry="6" fill="#9fd4bc"/>`),
       // Rosen
-      g('weisserosen', 'Weiße Rosen', 'rosen', 4, () => canopy(0, -10, 16, 10, '#5a9a78', 601, 7) + dots(602, 6, '#fff', 2.8, 0, -12, 13, 7)),
+      g('weisserosen', 'Weiße Rosen', 'rosen', 4, () => canopy(0, -10, 16, 10, '#5a9a78', 601, 7) + roses(602, 6, '#fbf6ee', 2.8, 0, -12, 13, 7)),
       g('goldrose', 'Goldene Rose', 'rosen', 10, () => `<path d="M0 0 v-20" stroke="${DBLATT}" stroke-width="2"/><path d="M0 -10 q-7 -2 -8 3 q6 2 8 -3 Z" fill="${BLATT}"/><circle cx="0" cy="-24" r="6.4" fill="${GOLD}" ${OL}/><path d="M-2.6 -24 a2.6 2.6 0 1 1 2.6 2.6" stroke="#fff" stroke-width="1" fill="none"/>` + sp(8, -32, .6, '#fff')),
-      g('rosenspalier', 'Rosenspalier', 'rosen', 9, () => `<path d="M-18 0 V-40 M-6 0 V-44 M6 0 V-44 M18 0 V-40 M-18 -12 H18 M-18 -26 H18" stroke="#fff" stroke-width="2.4"/>` + canopy(0, -24, 20, 18, '#6aaa88', 611, 9) + dots(612, 12, ROSE, 2.2, 0, -26, 18, 16)),
-      g('rosentor', 'Rosentor', 'rosen', 15, () => `<rect x="-22" y="-40" width="6" height="40" fill="#f4f2fb"/><rect x="16" y="-40" width="6" height="40" fill="#f4f2fb"/><path d="M-14 0 V-26 a14 14 0 0 1 28 0 V0" fill="#e8e0f2" stroke="#fff" stroke-width="2"/>` + canopy(0, -42, 26, 8, '#6aaa88', 621, 9) + dots(622, 12, ROSE, 2.4, 0, -42, 24, 7)),
-      g('rosenpavillon', 'Rosenpavillon', 'rosen', 18, () => `<path d="M-24 -36 L0 -54 L24 -36 Z" fill="#fff" ${OL}/><path d="M-20 0 V-36 M20 0 V-36 M0 0 V-36" stroke="#fff" stroke-width="3"/><ellipse cx="0" cy="-1" rx="24" ry="4" fill="#efe8f4"/>` + dots(631, 14, ROSE, 2.2, 0, -30, 22, 8) + canopy(-20, -14, 6, 14, '#6aaa88', 632, 5) + canopy(20, -14, 6, 14, '#6aaa88', 633, 5)),
-      g('rosenzaun', 'Rosenranke am Zaun', 'rosen', 6, () => `<path d="M-26 -14 H26 M-26 -6 H26" stroke="#fff" stroke-width="2.4"/>` + [-22, -11, 0, 11, 22].map(x => `<path d="M${x - 2} 0 V-20 l2 -3 l2 3 V0 Z" fill="#fff"/>`).join('') + dots(641, 12, ROSE, 2.2, 0, -14, 24, 6) + dots(642, 6, '#ffd8b8', 1.8, 0, -14, 24, 6)),
+      g('rosenspalier', 'Rosenspalier', 'rosen', 9, () => `<path d="M-18 0 V-40 M-6 0 V-44 M6 0 V-44 M18 0 V-40 M-18 -12 H18 M-18 -26 H18" stroke="#fff" stroke-width="2.4"/>` + canopy(0, -24, 20, 18, '#6aaa88', 611, 9) + roses(612, 12, ROSE, 2.2, 0, -26, 18, 16)),
+      g('rosentor', 'Rosentor', 'rosen', 15, () => `<rect x="-22" y="-40" width="6" height="40" fill="#f4f2fb"/><rect x="16" y="-40" width="6" height="40" fill="#f4f2fb"/><path d="M-14 0 V-26 a14 14 0 0 1 28 0 V0" fill="#e8e0f2" stroke="#fff" stroke-width="2"/>` + canopy(0, -42, 26, 8, '#6aaa88', 621, 9) + roses(622, 12, ROSE, 2.4, 0, -42, 24, 7)),
+      g('rosenpavillon', 'Rosenpavillon', 'rosen', 18, () => `<path d="M-24 -36 L0 -54 L24 -36 Z" fill="#fff" ${OL}/><path d="M-20 0 V-36 M20 0 V-36 M0 0 V-36" stroke="#fff" stroke-width="3"/><ellipse cx="0" cy="-1" rx="24" ry="4" fill="#efe8f4"/>` + roses(631, 14, ROSE, 2.2, 0, -30, 22, 8) + canopy(-20, -14, 6, 14, '#6aaa88', 632, 5) + canopy(20, -14, 6, 14, '#6aaa88', 633, 5)),
+      g('rosenzaun', 'Rosenranke am Zaun', 'rosen', 6, () => `<path d="M-26 -14 H26 M-26 -6 H26" stroke="#fff" stroke-width="2.4"/>` + [-22, -11, 0, 11, 22].map(x => `<path d="M${x - 2} 0 V-20 l2 -3 l2 3 V0 Z" fill="#fff"/>`).join('') + roses(641, 12, ROSE, 2.2, 0, -14, 24, 6) + roses(642, 6, '#ffd8b8', 1.8, 0, -14, 24, 6)),
       g('rosenbeet', 'Rosenbeet', 'rosen', 7, () => `<ellipse cx="0" cy="-3" rx="26" ry="6" fill="#c8a088"/>` + roseBush(-12, -2, .7, 651, 4) + roseBush(12, -2, .7, 652, 4) + roseBush(0, -6, .8, 653, 5)),
       g('blaurose', 'Blaue Wunderrose', 'rosen', 14, c => `${c.tod === 'nacht' ? '<circle cx="0" cy="-26" r="14" fill="#bcdcf2" opacity=".35"/>' : ''}<path d="M0 0 v-20" stroke="${DBLATT}" stroke-width="2"/><circle cx="0" cy="-25" r="6.6" fill="#8ab4e8" ${OL}/><path d="M-2.6 -25 a2.6 2.6 0 1 1 2.6 2.6" stroke="#fff" stroke-width="1" fill="none"/>` + sp(-8, -34, .5, '#fff')),
-      g('rosenschaukel', 'Rosenschaukel', 'rosen', 12, () => `<path d="M-20 0 V-48 M20 0 V-48 M-24 -48 H24" stroke="#fff" stroke-width="3"/><path d="M-9 -48 V-14 M9 -48 V-14" stroke="#c8b0c0" stroke-width="1.2"/><rect x="-11" y="-15" width="22" height="4" rx="2" fill="${ROSA}"/>` + dots(661, 10, ROSE, 2, 0, -48, 22, 4)),
+      g('rosenschaukel', 'Rosenschaukel', 'rosen', 12, () => `<path d="M-20 0 V-48 M20 0 V-48 M-24 -48 H24" stroke="#fff" stroke-width="3"/><path d="M-9 -48 V-14 M9 -48 V-14" stroke="#c8b0c0" stroke-width="1.2"/><rect x="-11" y="-15" width="22" height="4" rx="2" fill="${ROSA}"/>` + roses(661, 10, ROSE, 2, 0, -48, 22, 4)),
       g('rosenvase', 'Rosenstrauß in der Vase', 'rosen', 5, () => `<path d="M-6 0 q-4 -10 2 -16 h8 q6 6 2 16 Z" fill="#bcdcf2" ${OL}/>` + [[-6, -24], [0, -28], [6, -24], [-2, -20], [4, -19]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="3.6" fill="${[ROSE, '#ffd8b8', '#fff'][i % 3]}"/>`).join('')),
       // Kristalle
       g('citrin', 'Citrin', 'kristalle', 4, () => crystal(0, 0, 1, '#f6e3a6')),
@@ -912,7 +976,7 @@ window.EDITION = (function () {
       g('kuerbiskutsche', 'Kürbiskutsche', 'feenhaus', 18, () => `<circle cx="-14" cy="-6" r="6" fill="none" stroke="${GOLD}" stroke-width="2"/><circle cx="14" cy="-6" r="6" fill="none" stroke="${GOLD}" stroke-width="2"/><ellipse cx="0" cy="-22" rx="20" ry="16" fill="${PFIRSICH}" ${OL}/><path d="M-8 -36 q8 -2 16 0 M-14 -22 q14 -6 28 0" stroke="#f0b49c" stroke-width="1.6" fill="none"/><rect x="-5" y="-28" width="10" height="10" rx="5" fill="#fff8e0"/><path d="M0 -38 q2 -6 6 -6" stroke="${BLATT}" stroke-width="2" fill="none"/>`),
       g('hexenturm', 'Krummer Zauberturm', 'feenhaus', 22, () => `<path d="M-10 0 L-8 -40 Q-4 -48 4 -50 L10 -40 L10 0 Z" fill="#e8e0f2" ${OL}/><path d="M-14 -40 Q0 -86 20 -62 Q4 -60 14 -40 Z" fill="#a99ad8"/><rect x="-3" y="-34" width="7" height="9" rx="3.5" fill="#ffe8a8"/><path d="M-4 0 v-12 a4 4 0 0 1 8 0 v12 Z" fill="#c8a098"/>` + sp(16, -66, .6, GOLD)),
       g('bluetenhaus', 'Blütenkelch-Haus', 'feenhaus', 14, () => `<path d="M0 0 v-10" stroke="${DBLATT}" stroke-width="3"/><path d="M-20 -30 Q-22 -6 0 -10 Q22 -6 20 -30 Q10 -20 0 -34 Q-10 -20 -20 -30 Z" fill="#f6c6d6" ${OL}/><rect x="-6" y="-24" width="12" height="12" rx="6" fill="#fff8e0"/><circle cx="0" cy="-18" r="2" fill="${GOLD}"/>`),
-      g('gartentor', 'Zaubergarten-Tor', 'feenhaus', 9, () => `<rect x="-22" y="-30" width="5" height="30" fill="#c8c0d8"/><rect x="17" y="-30" width="5" height="30" fill="#c8c0d8"/><path d="M-17 0 V-22 Q0 -40 17 -22 V0" fill="none" stroke="#8a7aa8" stroke-width="2"/><path d="M-11 0 V-26 M-5 0 V-30 M1 0 V-31 M7 0 V-29 M13 0 V-25" stroke="#8a7aa8" stroke-width="1.4"/>` + dots(751, 6, ROSE, 2, -18, -32, 6, 4) + dots(752, 6, FLIEDER, 2, 18, -32, 6, 4)),
+      g('gartentor', 'Zaubergarten-Tor', 'feenhaus', 9, () => `<rect x="-22" y="-30" width="5" height="30" fill="#c8c0d8"/><rect x="17" y="-30" width="5" height="30" fill="#c8c0d8"/><path d="M-17 0 V-22 Q0 -40 17 -22 V0" fill="none" stroke="#8a7aa8" stroke-width="2"/><path d="M-11 0 V-26 M-5 0 V-30 M1 0 V-31 M7 0 V-29 M13 0 V-25" stroke="#8a7aa8" stroke-width="1.4"/>` + roses(751, 6, ROSE, 2, -18, -32, 6, 4) + roses(752, 6, FLIEDER, 2, 18, -32, 6, 4)),
       g('windmuehle', 'Feen-Windmühle', 'feenhaus', 16, () => `<path d="M-10 0 L-7 -36 H7 L10 0 Z" fill="#f6eedc" ${OL}/><path d="M-9 -36 L0 -46 L9 -36 Z" fill="#a8dcec"/><g transform="translate(0 -38)">${[0, 90, 180, 270].map(r => `<path d="M0 0 L-3 -22 H3 Z" fill="#fff" stroke="#c8b0c0" stroke-width=".8" transform="rotate(${r + 20})"/>`).join('')}</g><circle cx="0" cy="-38" r="2" fill="${GOLD}"/><path d="M-3 0 v-8 a3 3 0 0 1 6 0 v8 Z" fill="#c8a098"/>`),
       g('trankstand', 'Zaubertrank-Stand', 'feenhaus', 11, () => `<rect x="-20" y="-16" width="40" height="16" fill="#c8a088"/><path d="M-22 -38 h44 l-4 8 h-36 Z" fill="${MINZE}"/><path d="M-18 -30 V-16 M18 -30 V-16" stroke="#a88a78" stroke-width="2"/>` + [[-12, ROSA], [-2, FLIEDER], [8, '#a8dcec']].map(([x, col]) => `<circle cx="${x}" cy="-21" r="4" fill="${col}"/><rect x="${x - 1.2}" y="-28" width="2.4" height="4" fill="${col}"/>`).join('')),
       g('wahrsagezelt', 'Sternendeuter-Zelt', 'feenhaus', 13, () => `<path d="M-22 0 L0 -40 L22 0 Z" fill="#a99ad8"/><path d="M0 -40 L-8 0 H8 Z" fill="#6a5a9a"/><path d="M0 -40 v-6" stroke="${GOLD}" stroke-width="1.4"/>` + sp(0, -48, .6, GOLD) + sp(-10, -16, .4, '#fff') + sp(12, -22, .4, '#fff')),
@@ -942,6 +1006,30 @@ window.EDITION = (function () {
       // Echte Sternbilder (wie am richtigen Nachthimmel): die der Tier-Edition plus vier weitere
       ...Object.keys(REAL).map((k, i) => g('stern_echt_' + k, 'Sternbild ' + (REAL_NAME[k] || REAL[k].n), 'sterne', 5 + (i % 4) * 2, c => starfig(REAL[k], c.tod === 'nacht', false), { sky: true })),
     ];
+    // Gebäude zum Wohnen: Fenster (Koordinaten wie in d()) und Fahne oben. Neue Fenster nur hinten anhängen.
+    const HOME_G = {
+      tuermchen: { ws: 8, win: [[0, -31]], flag: [0, -76] },
+      hexenturm: { ws: 7, win: [[0.5, -29.5]], flag: [3, -64] },
+      wolkenburg: { ws: 4.6, win: [[-12.2, -12], [12.2, -12]], flag: [0, -29] },
+      pilzhaus: { ws: 6, win: [[7, -13]], flag: [0, -40] },
+      baumhaus: { ws: 7, win: [[0, -36]], flag: [0, -56] },
+      schneckenhaus: { ws: 6, win: [[9, -22]], flag: [0, -34] },
+      bluetenhaus: { ws: 7, win: [[0, -16]], flag: [0, -33] },
+      windmuehle: { ws: 6, win: [[0, -20]], flag: [0, -46] },
+      wassermuehle: { ws: 7, win: [[-9, -15]], flag: [-9, -42] },
+    };
+    gadgets.forEach(x => { if (HOME_G[x.id]) x.home = HOME_G[x.id]; });
+    // Gebäude, die fest zu einem Gebiet gehören (x relativ zum linken Rand des Gebiets)
+    const homes = {
+      feenkoenigreich: { name: 'Perlmutt-Palast', ws: 7, win: [[154, 133], [206, 133], [180, 84]], flag: [180, 36] },
+      wolkenschloss: { name: 'Wolkenschloss', ws: 7, win: [[160, 107], [220, 107], [190, 96]], flag: [190, 64] },
+      bibliotheksturm: { name: 'Bibliotheksturm', ws: 9, win: [[230, 109], [230, 153]], flag: [230, 58] },
+      sternenturm: { name: 'Sternenturm', ws: 6, win: [[196, 156], [196, 92]], flag: [197, 36] },
+      rosenschloss: { name: 'Rosenschloss', ws: 8, win: [[124, 140], [236, 140], [162, 160]], flag: [180, 108] },
+      dornroeschenhecke: { name: 'Dornröschenturm', ws: 7, win: [[250, 106]], flag: [250, 56] },
+      pilzkoenigreich: { name: 'Pilzschloss', ws: 7, win: [[193, 167], [209, 167], [201, 151]], flag: [200, 84] },
+      pilzdorf: { name: 'Pilzhäuser', ws: 6, win: [[77, 182], [206, 184]], flag: [70, 156] },
+    };
     const groups = {
       land: '🌈 Zauberlandschaft', himmel: '✨ Himmel & Sternbilder', sterne: '🔭 Echte Sternbilder', premium: '🌟 Premium', baeume: '🌸 Zauberbäume', rosen: '🌹 Rosen',
       kristalle: '💎 Kristalle', buecher: '📚 Bücher', feenhaus: '🍄 Feenhäuser', magie: '🪄 Magie', wasser: '💧 Wasser',
@@ -990,7 +1078,7 @@ window.EDITION = (function () {
     gadgets.forEach(gd => { if (FEEN_ART[gd.id]) gd.art = FEEN_ART[gd.id]; });
 
     return {
-      regions, biomes, gadgets, groups, finds, signatures: SIGNATURES,
+      regions, biomes, gadgets, groups, finds, signatures: SIGNATURES, homes,
       animalTop: { feenteich: 209 },   // Wesen stehen erst hinter dem Teichufer
       defs: '<linearGradient id="feen-rainbow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4a7c0"/><stop offset=".25" stop-color="#ffd6a8"/><stop offset=".5" stop-color="#fff0a8"/><stop offset=".75" stop-color="#a8e0c8"/><stop offset="1" stop-color="#c9a7e8"/></linearGradient>' +
         '<radialGradient id="fx-warm"><stop offset="0" stop-color="#fff6c0" stop-opacity=".85"/><stop offset=".4" stop-color="#fff6c0" stop-opacity=".35"/><stop offset="1" stop-color="#fff6c0" stop-opacity="0"/></radialGradient>' +
@@ -1061,7 +1149,7 @@ window.EDITION = (function () {
       cur: 'Kristall', curN: 'Kristalle', curIcon: '💎', curDat: 'Kristallen',
       baby: 'Zauberwesen', babies: 'Zauberwesen', creature: 'Wesen', creatures: 'Wesen', creaturesDat: 'Wesen',
       world: 'Feenwald', worldIcon: '🧚', meadow: 'Lichtung', shop: 'Zauberladen', home: 'Feenhaus', spot: 'Sternen-Platz', spotIcon: '✨',
-      paw: '✨', hello: 'Hallo! ✨', hatchHead: 'Zauberhaft!', chest: 'Schatztruhe', egg: 'Zauber-Ei',
+      paw: '✨', homesDat: 'Schlössern, Türmen und Hütten', hello: 'Hallo! ✨', hatchHead: 'Zauberhaft!', chest: 'Schatztruhe', egg: 'Zauber-Ei',
     },
     themes: [
       { id: 'feenwald', name: 'Feenwald', a: '#ece8f8', b: '#7f6bc0', meta: '#f8f7fd' },

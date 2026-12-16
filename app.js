@@ -12,7 +12,7 @@
     cur: 'Kiesel', curN: 'Kiesel', curIcon: '🪨', curDat: 'Kieseln',
     baby: 'Babytier', babies: 'Babytiere', creature: 'Tier', creatures: 'Tiere', creaturesDat: 'Tieren',
     world: 'Tierwiese', worldIcon: '⛰️', meadow: 'Wiese', shop: 'Wiesen-Laden', home: 'Tierhaus', spot: 'Pfoten-Platz', spotIcon: '🐾',
-    paw: '🐾', hello: 'Hallo! 👋', hatchHead: 'Überraschung!', chest: 'Schatztruhe', egg: 'Ei',
+    paw: '🐾', homesDat: 'Hütten, Türmen und Häusern', hello: 'Hallo! 👋', hatchHead: 'Überraschung!', chest: 'Schatztruhe', egg: 'Ei',
   }, ED.text || {});
   const $ = s => document.querySelector(s);
 
@@ -198,6 +198,7 @@
   }
   let state = sanitizeRewards(load());
   function save() {
+    settleAnimals();
     try { localStorage.setItem(KEY, JSON.stringify(state)); }
     catch (e) { toast('Speichern hat nicht geklappt 😕'); }
   }
@@ -213,6 +214,58 @@
 
   // ---------- Wiese: Inventar ----------
   const curMap = () => state.world.maps.find(m => m.id === state.world.active) || state.world.maps[0];
+
+  // Ein Gebäude wird weggeräumt oder ersetzt: seine Bewohner ziehen aus (auf einen freien Platz oder ins Tierhaus)
+  function moveOutOf(slotId) {
+    const m = curMap(), out = [];
+    Object.entries(m.homes || {}).forEach(([id, h]) => { if (h && String(h.w).startsWith(`s:${slotId}:`)) { delete m.homes[id]; out.push(id); } });
+    return out;
+  }
+  function movedOutToast(ids) {
+    if (!ids.length) return;
+    const names = ids.map(id => state.animals.find(a => a.id === id)?.name).filter(Boolean), many = names.length > 1;
+    const home = ids.filter(id => !whereIs(id)).length;
+    toast(`${names.join(', ')} ${many ? 'sind' : 'ist'} ausgezogen 🏡 ${home ? `${home} ${home > 1 ? 'kuscheln' : 'kuschelt'} jetzt im ${TX.home}, der Rest steht auf der ${TX.meadow}.` : `und ${many ? 'stehen' : 'steht'} wieder auf der ${TX.meadow}.`}`);
+  }
+  /* ---------- Wohnen: Wiese, Schlösser & Türme, Tierhaus ----------
+     Jedes Wesen ist immer in state.animals gespeichert – egal wo es gerade wohnt. Es geht also nie eines verloren.
+     - Wiese: map.animalSpots (Tier-ID → Platz-ID)
+     - Gebäude: map.homes (Tier-ID → { w: Platz-ID "<Gebäude-ID>:<n>", at: Einzugszeit }), Fahnenfarbe in map.flags (Gebäude-ID → Farbe).
+       Ein Gebäude hat 3 Plätze pro Fenster; aus den Fenstern schauen täglich wechselnd ein paar Bewohner.
+     - sonst „kuschelt es im Tierhaus“ (unsichtbar), bis es einen Platz auf der Wiese oder in einem Gebäude bekommt.
+     settleAnimals() hält bei jedem Speichern fest, wer wo auf der Wiese steht. So schiebt ein neues Tier nie ein altes
+     von seinem Platz. Mit auto = true ziehen Wesen ohne Platz in freie Gebäude-Plätze (nur bei der Umstellung auf weniger Plätze). */
+  function settleAnimals(auto = false) {
+    const m = curMap();
+    if (!m) return { moved: [], hidden: [] };
+    m.animalSpots ||= {}; m.homes ||= {};
+    const placed = Wd.placeAnimals(m, state.animals);
+    placed.forEach(p => { m.animalSpots[p.id] = p.spot; });
+    const inHome = new Set(Wd.housedAnimals(m, state.animals).map(h => h.id)), onSpot = new Set(placed.map(p => p.id));
+    const homeless = state.animals.filter(a => !onSpot.has(a.id) && !inHome.has(a.id));
+    const moved = [];
+    if (auto && homeless.length) {
+      // reihum verteilen: erst Platz 0 in jedem Haus, dann Platz 1 …
+      const seatN = w => +w.id.split(':').pop(), free = Wd.freeWindows(m, state.animals).sort((p, q) => seatN(p) - seatN(q)), now = Date.now();
+      [...homeless].reverse().forEach((a, i) => { const w = free[i]; if (w) { m.homes[a.id] = { w: w.id, at: now + i }; delete m.animalSpots[a.id]; moved.push({ a, w }); } });
+    }
+    const movedIds = new Set(moved.map(x => x.a.id));
+    return { moved, hidden: homeless.filter(a => !movedIds.has(a.id)) };
+  }
+  // Wo wohnt ein Wesen? { type: 'spot', spot, reg } | { type: 'home', win } | null (= Tierhaus)
+  function whereIs(id) {
+    const m = curMap();
+    const h = Wd.housedAnimals(m, state.animals).find(x => x.id === id);
+    if (h) return { type: 'home', win: h.win };
+    const p = Wd.placeAnimals(m, state.animals).find(x => x.id === id);
+    return p ? { type: 'spot', ...p } : null;
+  }
+  const inTierhaus = () => { const m = curMap(), on = new Set([...Wd.placeAnimals(m, state.animals).map(p => p.id), ...Wd.housedAnimals(m, state.animals).map(h => h.id)]); return state.animals.filter(a => !on.has(a.id)); };
+  // Fahnenfarbe: selbst gewählt, sonst die Farbe der Kategorie des Wesens, das zuerst eingezogen ist
+  const catColorOf = a => (state.categories.find(c => c.name === a?.catName) || state.categories.find(c => c.animal === a?.kind) || {}).color || COLORS[0];
+  const flagOf = (b, firstId) => curMap().flags?.[b] || catColorOf(state.animals.find(a => a.id === firstId));
+  // erstes Gadget mit Fenstern → seine Laden-Abteilung (für „Gebäude im Laden holen“)
+  const homeShopGroup = () => (Wd.GADGETS.find(g => g.home && g.price) || {}).group;
   const ownsLand = id => Wd.byId[id]?.group === 'land' && state.inv[id] > 0;
   const landHidden = id => (curMap().landOff || []).includes(id);
   // gekaufte Landschaft, die auf der aktiven Karte zu sehen ist (ausgeblendete bleiben gekauft)
@@ -426,6 +479,33 @@
   /* ---------- Karte im Vollbild (Querformat) ----------
      Echtes Vollbild + Querformat, wo der Browser es kann (Android). Sonst (iPhone, App im Hochformat)
      wird die Karte selbst um 90° gedreht – dann einfach das Handy quer halten. */
+  // Im Vollbild: kleine Sprechblase direkt über dem angetippten Tier statt der Meldung unten,
+  // die sonst über der Karte liegt (bei gedrehter Karte sogar quer). Sitzt im SVG und dreht deshalb mit.
+  function mapBubble(el, text) {
+    const svg = el && el.ownerSVGElement, vb = svg && svg.viewBox.baseVal;
+    if (!svg || !vb || !vb.width) return false;
+    svg.querySelectorAll('.w-bubble').forEach(b => b.remove());
+    const NS = 'http://www.w3.org/2000/svg', mk = (t, at) => { const e = document.createElementNS(NS, t); Object.entries(at).forEach(([k, v]) => e.setAttribute(k, v)); return e; };
+    const b0 = el.getBBox(), m = el.transform?.baseVal?.consolidate?.()?.matrix;
+    const bb = m ? { x: b0.x * m.a + m.e, y: b0.y * m.d + m.f, width: b0.width * m.a, height: b0.height * m.d } : b0;
+    const g = mk('g', { class: 'w-bubble', 'pointer-events': 'none' });
+    const box = mk('rect', { rx: 6, fill: '#2a2440', opacity: .92 }), tip = mk('path', { fill: '#2a2440', opacity: .92 });
+    const t = mk('text', { 'font-size': 7, 'font-weight': 700, 'text-anchor': 'middle', fill: '#fff', 'font-family': 'inherit' });
+    t.textContent = text; g.append(box, tip, t); svg.append(g);
+    const w = Math.min(vb.width - 8, t.getComputedTextLength() + 11), h = 12.5, ax = bb.x + bb.width / 2;
+    const cx = Math.max(vb.x + w / 2 + 4, Math.min(vb.x + vb.width - w / 2 - 4, ax));
+    let top = bb.y - h - 5, below = false;
+    if (top < vb.y + 4) { top = bb.y + bb.height + 5; below = true; }
+    Object.entries({ x: cx - w / 2, y: top, width: w, height: h }).forEach(([k, v]) => box.setAttribute(k, v.toFixed(1)));
+    t.setAttribute('x', cx.toFixed(1)); t.setAttribute('y', (top + h / 2 + 2.5).toFixed(1));
+    tip.setAttribute('d', below ? `M${(ax - 4).toFixed(1)} ${top.toFixed(1)} L${ax.toFixed(1)} ${(top - 4).toFixed(1)} L${(ax + 4).toFixed(1)} ${top.toFixed(1)} Z`
+      : `M${(ax - 4).toFixed(1)} ${(top + h).toFixed(1)} L${ax.toFixed(1)} ${(top + h + 4).toFixed(1)} L${(ax + 4).toFixed(1)} ${(top + h).toFixed(1)} Z`);
+    clearTimeout(mapBubble.t1); clearTimeout(mapBubble.t2);
+    mapBubble.t1 = setTimeout(() => g.classList.add('out'), 2600);
+    mapBubble.t2 = setTimeout(() => g.remove(), 3000);
+    return true;
+  }
+  const mapSay = (el, text) => { if (!(ui.full && mapBubble(el, text))) toast(text); };
   function fitFull() {
     const box = $('#world-box');
     if (!box) return;
@@ -805,8 +885,8 @@
       ${ui.moving ? (() => {
         const ma = state.animals.find(x => x.id === ui.moving);
         return `<div class="place-banner move">
-          <div><b>Tippe auf einen ${TX.spotIcon}-Platz für ${esc(ma?.name || '')}.</b><br>
-          <small>Steht dort schon ein ${TX.creature}, tauschen die beiden ihre Plätze. Wischen zeigt weitere Gebiete.</small></div>
+          <div><b>${ui.movingHomes ? `Tippe auf ein 🏠-Haus mit freiem Platz für ${esc(ma?.name || '')}.` : `Tippe auf einen ${TX.spotIcon}-Platz oder ein 🏠-Haus für ${esc(ma?.name || '')}.`}</b><br>
+          <small>${ui.movingHomes ? `Die Zahl sagt, wie viele Plätze dort noch frei sind.` : `Steht auf dem Platz schon ein ${TX.creature}, tauschen die beiden. Beim 🏠 steht, wie viele Plätze frei sind.`} Wischen zeigt weitere Gebiete.</small></div>
           <button class="link" data-action="move-cancel">Abbrechen</button></div>`;
       })() : ''}
       ${ui.placing ? `<div class="place-banner">Tippe auf einen ${Wd.byId[ui.placing]?.sky ? '✨ Himmelsplatz' : 'freien Platz'} für <b>${esc(Wd.byId[ui.placing]?.name || '')}</b>
@@ -814,7 +894,7 @@
       <div class="world-frame">
         <div class="world-wrap" id="world-wrap">${Wd.world({
           map: curMap(), owned: ownedLand(),
-          edit: ui.edit, placing: ui.placing, moving: ui.moving, animals: state.animals.map(a => ({ id: a.id, svg: A.draw(a.kind, a.look) })),
+          edit: ui.edit, placing: ui.placing, moving: ui.moving, homesOnly: ui.movingHomes, flagOf, animals: state.animals.map(a => ({ id: a.id, svg: A.draw(a.kind, a.look), paw: A.KINDS[a.kind]?.furs?.[a.look?.fur]?.main })),
         })}</div>
         <button class="w-full-btn" data-action="w-full" aria-label="${ui.full ? 'Vollbild beenden' : 'Karte im Vollbild zeigen'}">${ui.full ? '✕' : '⛶'}</button>
       </div></div>
@@ -824,8 +904,12 @@
       }).join('')}${Wd.lockedRegions(curMap().unlocked).length ? `<button class="rchip locked" data-action="shop-regions">🗺️ Alle Gebiete</button>` : ''}</div>
       <p class="hint" style="margin:6px 4px 12px">← Wischen zum Erkunden · ${TX.creatures} antippen · ${openCount()}/${Wd.REGIONS.length} Gebiete offen</p>
       ${(() => {
-        const over = state.animals.length - Wd.animalCapacity(curMap().unlocked);
-        return over > 0 ? `<p class="hint" style="margin:-6px 4px 12px">🏡 ${over} ${over > 1 ? TX.babies + ' kuscheln' : TX.baby + ' kuschelt'} gerade im ${TX.home}. Mit jedem neuen Gebiet gibt es bis zu ${Wd.SPOTS_PER_REGION} Plätze mehr auf der ${TX.meadow}.</p>` : '';
+        const housed = Wd.housedAnimals(curMap(), state.animals), hidden = inTierhaus(), free = Wd.freeWindows(curMap(), state.animals).length;
+        let h = '';
+        if (housed.length || free) h += `<p class="hint" style="margin:-6px 4px 8px">🏰 ${housed.length ? `${housed.length} ${housed.length > 1 ? TX.babies + ' wohnen' : TX.baby + ' wohnt'} in ${TX.homesDat}` : `In ${TX.homesDat} können ${TX.creatures} wohnen`}${free ? ` · noch ${free} ${free > 1 ? 'Plätze' : 'Platz'} frei` : ''}. Tippe ein Köpfchen im Fenster an, um zu sehen, wer alles im Haus wohnt.</p>`;
+        if (hidden.length) h += `<div class="card tierhaus"><p class="hint" style="margin:0 0 8px">🏡 ${hidden.length} ${hidden.length > 1 ? TX.babies + ' kuscheln' : TX.baby + ' kuschelt'} gerade im ${TX.home}. Tippe eins an und such ihm mit „Umziehen“ einen Platz auf der ${TX.meadow} oder in einem Haus.</p>
+          <div class="tierhaus-row">${hidden.map(a => `<button class="tierhaus-chip" data-action="open-animal" data-id="${a.id}">${mini(a.kind, a.look)}<span>${esc(a.name)}</span></button>`).join('')}</div></div>`;
+        return h;
       })()}
       <p class="muted" style="margin:0 4px 14px">${state.animals.length ? `${state.animals.length} ${state.animals.length === 1 ? TX.baby + ' wohnt' : TX.babies + ' wohnen'} schon hier.` : `Noch ist die ${TX.meadow} leer – hak etwas ab, dann kommt das erste ${TX.baby}!`}</p>
       <div class="card">
@@ -954,10 +1038,12 @@
     $('.sheet').scrollTop = 0;
   }
   function closeSheet() {
+    const wasFull = ui.sheet?.name === 'full';
     ui.sheet = null; ui.confirm = null; ui.catDraft = null; ui.tplDraft = null; ui.tplBack = null;
     dropEmptyTemplates();
     $('#sheet-layer').hidden = true;
     render();
+    if (wasFull) afterHatch();
   }
   /* Mini-Vorschauen der Gebiete: jede ist ein ganzes Landschaftsbild → nicht alle auf einmal, sondern in kleinen
      Häppchen von oben nach unten zeichnen (das Fenster bleibt flüssig). Fertige Bilder werden zwischengespeichert. */
@@ -1217,8 +1303,15 @@
         <input class="field" type="text" value="${esc(a.name)}" data-input="animal-name" data-id="${a.id}" maxlength="24" style="text-align:center;font-weight:800;font-size:1.2rem" aria-label="Name">
         <div class="row2" style="margin-top:10px">
           <button class="big-btn soft" data-action="show-on-map" data-id="${a.id}">🗺️ Auf der Karte zeigen</button>
-          <button class="big-btn soft" data-action="move-animal" data-id="${a.id}">📍 Woanders hinsetzen</button>
+          <button class="big-btn soft" data-action="move-animal" data-id="${a.id}">📍 Umziehen</button>
         </div>
+        ${(() => {
+          const wh = whereIs(a.id);
+          if (!wh) return `<p class="center hint">🏡 Kuschelt gerade im ${TX.home}. Mit „Umziehen“ bekommt ${esc(a.name)} einen Platz auf der ${TX.meadow} oder in einem Haus.</p>`;
+          if (wh.type !== 'home') return `<p class="center hint">${TX.spotIcon} Wohnt auf der ${TX.meadow} · ${esc(Wd.regionById[wh.reg]?.name || '')}</p>`;
+          return `<p class="center hint">🏰 Wohnt im Haus: <b>${esc(wh.win.name)}</b> · ${esc(Wd.regionById[wh.win.reg]?.name || '')}</p>
+            <button class="big-btn soft" data-action="open-house" data-b="${wh.win.b}">🏰 Alle Bewohner &amp; Fahne</button>`;
+        })()}
         <p class="center muted">${esc(k?.baby || '')} · ${esc(k?.furs[a.look.fur]?.name || '')}<br>da seit ${new Date(a.bornAt).toLocaleDateString('de-DE')} · aus „${esc(a.catName || '')}“</p>
         <h3>Fell</h3>
         <div class="chips">${(k?.furs || []).map((f, i) => `<button class="chip ${a.look.fur === i ? 'on' : ''}" style="padding:6px 14px" data-action="a-fur" data-id="${a.id}" data-i="${i}">${esc(f.name)}</button>`).join('')}</div>
@@ -1323,6 +1416,37 @@
           : `<p class="center"><b>Dir fehlen noch ${-left} ${-left === 1 ? TX.cur : TX.curN}</b> – das sind ${-left} Haken. Du schaffst das! ${TX.paw}</p>`}
         ${state.vouchers > 0 ? `<button class="big-btn gold" data-action="buy-voucher">${ICON_TICKET} Mit Gutschein gratis holen (${state.vouchers} übrig)</button>` : ''}
         <button class="big-btn" data-action="buy-cancel">${ok ? 'Abbrechen' : 'Zurück'}</button>`;
+    },
+
+    // Wiese voll beim Schlüpfen: wer zieht in ein Schloss, einen Turm oder eine Hütte?
+    full(id) {
+      const a = state.animals.find(x => x.id === id); if (!a) return null;
+      const m = curMap(), free = Wd.freeWindows(m, state.animals).length;
+      const meadow = Wd.placeAnimals(m, state.animals).map(p => state.animals.find(x => x.id === p.id)).filter(Boolean).reverse();
+      const pickBtn = x => `<button class="tierhaus-chip ${x.id === id ? 'new' : ''}" data-action="full-pick" data-id="${x.id}">${mini(x.kind, x.look)}<span>${esc(x.name)}${x.id === id ? ' (neu)' : ''}</span></button>`;
+      return `<h2>Die ${TX.meadow} ist voll 🏡</h2>
+        ${free ? `<p>${esc(a.name)} braucht ein Zuhause. <b>Wer zieht in ein Haus?</b> Danach tippst du ein 🏠 mit freien Plätzen an.<br><small class="muted">In ${TX.homesDat} ${free > 1 ? `sind noch ${free} Plätze` : 'ist noch 1 Platz'} frei. Zieht ein anderes ${TX.creature} um, bekommt ${esc(a.name)} seinen Platz auf der ${TX.meadow}.</small></p>
+          <div class="tierhaus-row wrap">${pickBtn(a)}${meadow.map(pickBtn).join('')}</div>`
+        : `<p>${esc(a.name)} braucht ein Zuhause, aber gerade sind alle Plätze auf der ${TX.meadow} und in den Häusern belegt. ${esc(a.name)} kuschelt so lange im ${TX.home}; sobald ein Platz frei wird, kannst du es mit „Umziehen“ hinsetzen.</p>`}
+        <div class="sheet-actions"><button class="big-btn" data-action="close-sheet">Erst mal im ${TX.home} kuscheln lassen</button></div>`;
+    },
+
+    // Ein Haus: wer wohnt alles drin (auch wer heute nicht aus dem Fenster schaut), freie Plätze, Fahnenfarbe
+    house(b) {
+      const B = Wd.buildingsWith(curMap(), state.animals).find(x => x.b === b); if (!B) return null;
+      const own = curMap().flags?.[b], peek = new Set(B.peek.map(h => h.id));
+      const res = B.residents.map(h => state.animals.find(x => x.id === h.id)).filter(Boolean);
+      const first = res[0];
+      return `<h2>🏰 ${esc(B.name)}</h2>
+        <p class="muted" style="margin-top:-6px">${esc(Wd.regionById[B.reg]?.name || '')} · ${res.length} von ${B.cap} Plätzen belegt${B.free > 0 ? ` · ${B.free} frei` : ' · voll'}</p>
+        ${res.length ? `<div class="tierhaus-row wrap">${res.map(x => `<button class="tierhaus-chip ${peek.has(x.id) ? 'new' : ''}" data-action="open-animal" data-id="${x.id}">${mini(x.kind, x.look)}<span>${esc(x.name)}${peek.has(x.id) ? ' 👀' : ''}</span></button>`).join('')}</div>
+          <p class="hint" style="margin-top:6px">👀 = schaut heute aus dem Fenster. Wer rausschaut, wechselt jeden Tag.</p>`
+        : `<p>Hier wohnt noch niemand. Tippe ein ${TX.creature} an und wähle „Umziehen“, dann das 🏠 von diesem Haus.</p>`}
+        ${res.length ? `<h3>Fahne</h3>
+        <div class="swatches"><button class="swatch auto ${own ? '' : 'on'}" style="--c:${catColorOf(first)}" data-action="flag-color" data-b="${b}" data-color="" aria-label="Automatisch">A</button>
+          ${COLORS.map(col => `<button class="swatch ${own === col ? 'on' : ''}" style="--c:${col}" data-action="flag-color" data-b="${b}" data-color="${col}" aria-label="Fahnenfarbe"></button>`).join('')}</div>
+        <p class="hint" style="margin-top:6px">„A“ = Farbe der Kategorie von ${esc(first?.name || '')}, das zuerst eingezogen ist.</p>` : ''}
+        <div class="sheet-actions"><button class="big-btn" data-action="close-sheet">Schließen</button></div>`;
     },
 
     slot(id) {
@@ -1509,6 +1633,7 @@
     save();
     el.hidden = true; el.innerHTML = ''; el.classList.remove('ready');
     if (mode === 'pick' && a) { startMoving(a.id, true); return; } // nächstes Tier kommt nach dem Platzieren
+    if (a && !whereIs(a.id)) { openSheet('full', a.id); return; }  // Wiese voll: fragen, wer in ein Gebäude zieht
     afterHatch();
   }
   function afterHatch() {
@@ -1517,21 +1642,22 @@
     else { if (ui.unlock) toast(cheer()); setTimeout(checkDaily, 400); }
   }
   // Tier-Versetzen-Modus: zeigt nur die Pfoten-Plätze
-  function startMoving(id, fresh) {
-    ui.moving = id; ui.movingFresh = !!fresh;
+  function startMoving(id, fresh, homesOnly = false) {
+    ui.moving = id; ui.movingFresh = !!fresh; ui.movingHomes = !!homesOnly;
     ui.edit = false; ui.placing = null;
     if (ui.sheet) { ui.sheet = null; $('#sheet-layer').hidden = true; }
     ui.view = 'tiere';
     render();
     const m = curMap();
-    const cur = Wd.placeAnimals(m, state.animals).find(p => p.id === id);
-    const target = fresh ? (Wd.freeAnimalSpot(m, state.animals)?.reg || cur?.reg) : cur?.reg;
+    const cur = whereIs(id);
+    const curReg = cur?.type === 'home' ? cur.win.reg : cur?.reg;
+    const target = homesOnly ? (Wd.freeWindows(m, state.animals)[0]?.reg || curReg) : fresh ? (Wd.freeAnimalSpot(m, state.animals)?.reg || curReg) : curReg;
     if (target) scrollWorldTo(target);
     $('#world-wrap')?.scrollIntoView({ block: 'center' });
   }
   function endMoving() {
     const fresh = ui.movingFresh;
-    ui.moving = null; ui.movingFresh = false;
+    ui.moving = null; ui.movingFresh = false; ui.movingHomes = false;
     if (fresh) afterHatch(); else render();
   }
 
@@ -1882,15 +2008,16 @@
       const a = state.animals.find(x => x.id === el.dataset.id);
       if (!a) return;
       el.classList.remove('hop-now'); void getComputedStyle(el).animationName; el.classList.add('hop-now');
-      toast(`${a.name} · ${A.KINDS[a.kind]?.baby || ''} 💛`);
+      const wh = whereIs(a.id);
+      mapSay(el, `${a.name} · ${A.KINDS[a.kind]?.baby || ''}${wh?.type === 'home' ? ' · 🏰 ' + wh.win.name : ''} 💛`);
     },
     'w-find': el => {
       const f = curMap().finds.find(x => x.id === el.dataset.id);
       const d = f && Wd.findById[f.type];
-      if (d) toast(`Fundstück: ${d.name} 🔍`);
+      if (d) mapSay(el, `Fundstück: ${d.name} 🔍`);
     },
-    'slot-clear': el => { delete curMap().slots[el.dataset.slot]; save(); refresh(); },
-    'slot-put': el => { if (available(el.dataset.id) > 0) { curMap().slots[el.dataset.slot] = el.dataset.id; save(); } closeSheet(); },
+    'slot-clear': el => { const out = moveOutOf(el.dataset.slot); delete curMap().slots[el.dataset.slot]; save(); refresh(); movedOutToast(out); },
+    'slot-put': el => { let out = []; if (available(el.dataset.id) > 0) { out = moveOutOf(el.dataset.slot); curMap().slots[el.dataset.slot] = el.dataset.id; save(); } closeSheet(); movedOutToast(out); },
     'a-stone': el => { const a = state.animals.find(x => x.id === el.dataset.id); a.look.stone = +el.dataset.i; save(); refresh(); },
     'a-acc': el => { const a = state.animals.find(x => x.id === el.dataset.id); a.look.acc = el.dataset.acc; save(); refresh(); },
     // Tier auf der Karte suchen: zur Wiese, zum Gebiet scrollen, Tier mittig zeigen und aufleuchten lassen
@@ -1902,7 +2029,13 @@
       render();
       const g = document.querySelector(`.w-anim[data-id="${a.id}"]`), wrap = $('#world-wrap');
       if (!wrap) return;
-      if (!g) { toast(`${a.name} kuschelt gerade im ${TX.home} 🏡 – mit einem neuen Gebiet ist wieder Platz.`); return; }
+      const wh0 = whereIs(a.id);
+      if (!g && wh0?.type === 'home') {
+        const h = document.querySelector(`.w-home[data-b="${wh0.win.b}"]`);
+        if (h) { scrollWorldTo(h.closest('.w-region').dataset.r); h.classList.add('spot'); setTimeout(() => h.classList.remove('spot'), 4200); }
+        toast(`${a.name} wohnt im Haus: ${wh0.win.name} 🏰 (schaut heute nicht aus dem Fenster)`); return;
+      }
+      if (!g) { toast(`${a.name} kuschelt gerade im ${TX.home} 🏡 – über „Umziehen“ findest du einen Platz auf der ${TX.meadow} oder in einem Haus.`); return; }
       scrollWorldTo(g.closest('.w-region').dataset.r);
       requestAnimationFrame(() => {
         const ar = g.getBoundingClientRect(), wr = wrap.getBoundingClientRect();
@@ -1955,7 +2088,7 @@
     },
     export: () => exportData(),
     import: () => $('#file-in').click(),
-    'import-replace': () => { if (pendingImport) { state = sanitizeRewards(migrate(pendingImport)); pendingImport = null; save(); } closeSheet(); toast('Backup geladen 💾'); },
+    'import-replace': () => { if (pendingImport) { state = sanitizeRewards(migrate(pendingImport)); pendingImport = null; ui.homesNotice = null; migrateHomes(); save(); } closeSheet(); toast(ui.homesNotice ? `Backup geladen 💾 ${ui.homesNotice.moved.length} ${TX.creatures} wohnen jetzt in Gebäuden, ${ui.homesNotice.hidden.length} im ${TX.home}. Niemand ist verloren gegangen.` : 'Backup geladen 💾'); ui.homesNotice = null; },
     'import-animals': () => {
       const have = new Set(state.animals.map(a => a.id));
       const neu = (pendingImport?.animals || []).filter(a => a && A.KINDS[a.kind] && !have.has(a.id));
@@ -1976,20 +2109,57 @@
     'move-cancel': () => endMoving(),
     'w-aspot': el => {
       if (!ui.moving) return;
-      const m = curMap(), id = ui.moving, spot = el.dataset.spot;
-      const now = Wd.placeAnimals(m, state.animals);
-      const mine = now.find(p => p.id === id), occ = now.find(p => p.spot === spot);
-      if (occ && occ.id !== id) {
-        // Tauschen: das andere Tier bekommt meinen bisherigen Platz (oder sucht sich automatisch einen)
-        if (mine) m.animalSpots[occ.id] = mine.spot; else delete m.animalSpots[occ.id];
+      const m = curMap(), id = ui.moving, target = el.dataset.spot, isHouse = /^[rs]:/.test(target);
+      m.homes ||= {};
+      const mine = whereIs(id), a = state.animals.find(x => x.id === id);
+      if (isHouse) {
+        // Haus: nächster freier Platz; wohnt das Wesen schon hier, bleibt alles, wie es ist
+        const B = Wd.buildingsWith(m, state.animals).find(x => x.b === target);
+        if (!B) return;
+        if (!B.residents.some(h => h.id === id)) {
+          const used = new Set(B.residents.map(h => h.w));
+          let n = 0; while (used.has(`${target}:${n}`) && n < B.cap) n++;
+          if (n >= B.cap) { toast(`${B.name} ist voll (${B.cap} von ${B.cap}). Probier ein anderes 🏠.`); return; }
+          m.homes[id] = { w: `${target}:${n}`, at: Date.now() }; delete m.animalSpots[id];
+        }
+        save(); endMoving();
+        toast(`${a?.name || 'Dein ' + TX.creature} wohnt jetzt im Haus: ${B.name} 🏰`);
+        return;
       }
-      m.animalSpots[id] = spot;
+      const occ = Wd.placeAnimals(m, state.animals).find(p => p.spot === target);
+      if (occ && occ.id !== id) {
+        // Tauschen: das andere Wesen bekommt meinen bisherigen Platz (im Haus oder auf der Wiese; hatte ich keinen: Tierhaus)
+        if (mine?.type === 'home') { m.homes[occ.id] = { w: mine.win.id, at: Date.now() }; delete m.animalSpots[occ.id]; }
+        else if (mine?.type === 'spot') { m.animalSpots[occ.id] = mine.spot; delete m.homes[occ.id]; }
+        else { delete m.animalSpots[occ.id]; delete m.homes[occ.id]; }
+      }
+      m.animalSpots[id] = target; delete m.homes[id];
       save();
-      const a = state.animals.find(x => x.id === id);
+      const other = occ && occ.id !== id && state.animals.find(x => x.id === occ.id);
       endMoving();
       const g = document.querySelector(`.w-anim[data-id="${id}"]`);
       if (g) { g.classList.add('spot'); setTimeout(() => g.classList.remove('spot'), 2500); }
-      toast(`${a?.name || 'Dein ' + TX.creature} wohnt jetzt hier 🏡`);
+      const gone = other && !whereIs(other.id) ? ` ${other.name} kuschelt jetzt im ${TX.home}.` : other && whereIs(other.id)?.type === 'home' ? ` ${other.name} zieht dafür ins Haus.` : '';
+      toast(`${a?.name || 'Dein ' + TX.creature} wohnt jetzt hier 🏡${gone}`);
+    },
+    'w-house': el => { el.classList.remove('hop-now'); void getComputedStyle(el).animationName; el.classList.add('hop-now'); openSheet('house', el.dataset.b); },
+    'open-house': el => openSheet('house', el.dataset.b),
+    'full-pick': el => {
+      const id = el.dataset.id;
+      if (!Wd.freeWindows(curMap(), state.animals).length) return;
+      ui.sheet = null; $('#sheet-layer').hidden = true;
+      startMoving(id, true, true);
+    },
+    'full-shop': () => {
+      ui.sheet = null; $('#sheet-layer').hidden = true;
+      afterHatch();
+      ui.shopGroup = homeShopGroup() || ui.shopGroup;
+      openSheet('shop');
+    },
+    'flag-color': el => {
+      const m = curMap(); m.flags ||= {};
+      if (el.dataset.color) m.flags[el.dataset.b] = el.dataset.color; else delete m.flags[el.dataset.b];
+      save(); refresh();
     },
     // Versteckt: 5× schnell auf „Mit 💛 gemacht“ tippen
     'secret-tap': () => {
@@ -2160,7 +2330,20 @@
   });
 
   // ---------- Start ----------
+  // Einmalig (Feen v22 / Tiere v20): weniger Plätze pro Gebiet. Wer keinen Platz mehr hat, zieht in ein freies Fenster
+  // oder kuschelt im Tierhaus. Niemand wird gelöscht.
+  function migrateHomes() {
+    if (state.settings.homesV) return;
+    const r = settleAnimals(true);
+    state.settings.homesV = 1; save();
+    if (r.moved.length || r.hidden.length) ui.homesNotice = r;
+  }
+  migrateHomes();
   render();
+  if (ui.homesNotice) setTimeout(() => {
+    const { moved, hidden } = ui.homesNotice; ui.homesNotice = null;
+    toast(`Die ${TX.meadow} ist jetzt luftiger 🌿 ${moved.length ? `${moved.length} ${moved.length > 1 ? TX.babies + ' wohnen' : TX.baby + ' wohnt'} jetzt in ${TX.homesDat}. ` : ''}${hidden.length ? `${hidden.length} ${hidden.length > 1 ? 'kuscheln' : 'kuschelt'} im ${TX.home} (siehe unter der Karte). ` : ''}Niemand ist verloren gegangen.`);
+  }, 1200);
   // Beim Start: zuerst noch nicht begrüßte Babytiere zeigen, dann das Tagesgeschenk
   setTimeout(() => {
     if (!state.settings.introSeen) showIntro(0);       // allererstes Öffnen: Einführung

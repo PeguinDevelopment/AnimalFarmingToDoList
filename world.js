@@ -243,6 +243,47 @@
     </svg>`;
   }
 
+  // ---------- Schweizer Hütten ----------
+  // Fensterladen rot-weiß, Blumenkasten mit Geranien (im Winter ohne Blüten)
+  const swissWin = (x, y, w, c) => `<rect x="${x - w / 2}" y="${y - w * .6}" width="${w}" height="${w * 1.1}" fill="#4a3a30"/>
+    <rect x="${x - w / 2 - w * .45}" y="${y - w * .6}" width="${w * .42}" height="${w * 1.1}" fill="#c62828"/><path d="M${x - w / 2 - w * .45} ${y - w * .6} l${w * .42} ${w * 1.1} M${x - w / 2 - w * .03} ${y - w * .6} l${-w * .42} ${w * 1.1}" stroke="#fff" stroke-width="${w * .1}"/>
+    <rect x="${x + w / 2 + w * .03}" y="${y - w * .6}" width="${w * .42}" height="${w * 1.1}" fill="#c62828"/><path d="M${x + w / 2 + w * .03} ${y - w * .6} l${w * .42} ${w * 1.1} M${x + w / 2 + w * .45} ${y - w * .6} l${-w * .42} ${w * 1.1}" stroke="#fff" stroke-width="${w * .1}"/>
+    <rect x="${x - w * .75}" y="${y + w * .5}" width="${w * 1.5}" height="${w * .38}" rx="1" fill="#8a5a34"/>
+    ${c.sea === 'winter' ? `<rect x="${x - w * .75}" y="${y + w * .42}" width="${w * 1.5}" height="${w * .16}" rx="1" fill="#fff"/>` : [-.5, -.17, .17, .5].map((k, i) => `<circle cx="${(x + k * w).toFixed(1)}" cy="${(y + w * .46).toFixed(1)}" r="${(w * .16).toFixed(1)}" fill="${i % 2 ? '#e53935' : '#ff6f61'}"/>`).join('') + `<path d="M${x - w * .7} ${y + w * .56} q${w * .2} ${-w * .12} ${w * .35} 0 M${x + w * .1} ${y + w * .56} q${w * .2} ${-w * .12} ${w * .35} 0" stroke="#2e9e44" stroke-width="${w * .1}" fill="none"/>`}`;
+  function swissChalet(c) {
+    const snow = c.sea === 'winter';
+    let st = '';
+    for (let i = 0; i < 6; i++) st += `<ellipse cx="${-22 + i * 9 + (i % 2) * 2}" cy="${-5 - (i % 2) * 3}" rx="3.4" ry="2.2" fill="#9aa3ad"/>`;
+    return `<ellipse cx="0" cy="1" rx="36" ry="3" fill="#14233a" opacity=".1"/>
+      <rect x="-28" y="-13" width="56" height="13" fill="#c3c9cf"/>${st}
+      <rect x="-26" y="-40" width="52" height="28" fill="#b9773f"/><path d="M-26 -33 h52 M-26 -26 h52 M-26 -19 h52" stroke="#9a5f30" stroke-width=".8"/>
+      <path d="M-26 -40 L0 -56 L26 -40 Z" fill="#c98a4f"/><path d="M-20 -41 L0 -53 L20 -41" stroke="#9a5f30" stroke-width=".8" fill="none"/>
+      <path d="M-38 -37 L0 -62 L38 -37 L34 -35 L0 -57.5 L-34 -35 Z" fill="${snow ? '#f4f8fb' : '#5a3524'}"/><path d="M-38 -37 L0 -62 L38 -37" stroke="#3e2418" stroke-width="1.2" fill="none"/>
+      ${[-24, -16, -8, 0, 8, 16, 24].map(x => `<path d="M${x - 3} -12.5 l3 3 l3 -3" stroke="#fff4dc" stroke-width=".9" fill="none"/>`).join('')}
+      <rect x="-27" y="-25" width="54" height="2.2" fill="#7a4a28"/>${[-24, -18, -12, -6, 0, 6, 12, 18, 24].map(x => `<path d="M${x} -22.8 v-6.4" stroke="#7a4a28" stroke-width="1.6"/><circle cx="${x}" cy="-26" r=".9" fill="#b9773f"/>`).join('')}
+      <rect x="-27" y="-30" width="54" height="1.6" fill="#7a4a28"/>
+      ${swissWin(-14, -34, 8, c)}${swissWin(14, -34, 8, c)}
+      <circle cx="0" cy="-46" r="4.2" fill="#4a3a30" stroke="#fff4dc" stroke-width="1"/>
+      <path d="M-5 0 v-8 a5 5 0 0 1 10 0 v8 Z" fill="#6e3f22"/><circle cx="2.6" cy="-4" r=".8" fill="#f2b01e"/>
+      <g transform="translate(-30 -4)"><rect x="-1.4" y="-26" width="1.2" height="26" fill="#8a8f96"/><rect x="-.2" y="-26" width="9" height="9" fill="#e53935"/><path d="M4.3 -24 v5 M1.8 -21.5 h5" stroke="#fff" stroke-width="1.6"/></g>`;
+  }
+  function alpHut(c) {
+    const snow = c.sea === 'winter';
+    let st = '';
+    for (let i = 0; i < 10; i++) st += `<ellipse cx="${-24 + (i % 5) * 12 + (i > 4 ? 6 : 0)}" cy="${i > 4 ? -10 : -4}" rx="4.6" ry="2.8" fill="${i % 3 ? '#a3a9b0' : '#8e959d'}"/>`;
+    return `<ellipse cx="0" cy="1" rx="34" ry="3" fill="#14233a" opacity=".1"/>
+      <rect x="20" y="-46" width="7" height="16" fill="#8e959d"/><rect x="19" y="-48" width="9" height="3" fill="#6f757c"/>
+      <rect x="-28" y="-26" width="56" height="26" fill="#b3b9bf"/>${st}
+      <rect x="-28" y="-26" width="56" height="10" fill="#8a5a34"/><path d="M-28 -21 h56" stroke="#6e4426" stroke-width=".8"/>
+      <path d="M-34 -24 L0 -42 L34 -24 Z" fill="${snow ? '#f4f8fb' : '#6f757c'}"/>${snow ? '' : [-20, -10, 0, 10, 20].map((x, i) => `<path d="M${x - 5} ${-26 - (14 - Math.abs(x) * .55)} h10" stroke="#5a6067" stroke-width="1.4"/>`).join('')}
+      ${snow ? '' : [[-14, -31], [8, -34], [20, -28]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="2.6" ry="1.8" fill="#9aa1a8"/>`).join('')}
+      ${swissWin(-13, -18, 8, c)}${swissWin(13, -18, 8, c)}
+      <path d="M-4 0 v-11 h8 v11 Z" fill="#6e3f22"/><path d="M-4 -8 h8 M-4 -4 h8" stroke="#5a3218" stroke-width=".6"/>
+      <path d="M-6 -12 v4" stroke="#6f5a48" stroke-width=".8"/><path d="M-8 -8 h4 l-.6 3 h-2.8 Z" fill="#d4a017"/>
+      <g transform="translate(30 0)"><rect x="-4" y="-7" width="8" height="7" fill="#a0784f"/>${[-2.4, 0, 2.4].map(x => `<circle cx="${x}" cy="-1.5" r="1.1" fill="#7a5236"/><circle cx="${x}" cy="-4.5" r="1.1" fill="#7a5236"/>`).join('')}</g>
+      <rect x="-30" y="-4" width="12" height="1.6" fill="#8a5a34"/><path d="M-29 -2.4 v2.4 M-19 -2.4 v2.4" stroke="#6e4426" stroke-width="1"/>`;
+  }
+
   // ---------- Gadgets ----------
   // group 'land' = Landschaft (erscheint automatisch), 'himmel' = Himmelsplätze, sonst Bodenplätze
   const G = [
@@ -453,7 +494,7 @@
       <ellipse cx="0" cy="-4" rx="12" ry="5" fill="#8b97a5"/><ellipse cx="1" cy="-12" rx="9" ry="4.2" fill="#a7b2bf"/>
       <ellipse cx="-1" cy="-19" rx="7" ry="3.6" fill="#7d8996"/><ellipse cx="0" cy="-25" rx="5" ry="3" fill="#b8c2cc"/>
       <ellipse cx=".5" cy="-30" rx="3.2" ry="2.2" fill="#8b97a5"/>` },
-    { id: 'berghuette', name: 'Berghütte', group: 'berge', price: 18, d: () => `
+    { id: 'berghuette', name: 'Berghütte', group: 'berge', price: 18, home: { ws: 8, win: [[-14.5, -17], [14.5, -17]], flag: [0, -46] }, d: () => `
       <rect x="12" y="-46" width="5" height="12" fill="${DSTONE}"/>
       <rect x="-24" y="-26" width="48" height="26" fill="${WOOD}"/><path d="M-24 -18 h48 M-24 -10 h48" stroke="${DWOOD}" stroke-width="1.2"/>
       <path d="M-30 -24 L0 -46 L30 -24 Z" fill="#6e3f2a"/><rect x="-5" y="-16" width="10" height="16" fill="#5a3a26"/>
@@ -481,7 +522,7 @@
       <rect x="-11" y="-8" width="5" height="8" fill="#f3ece2"/><path d="M-16 -7 Q-8.5 -20 -1 -7 Z" fill="#8a5a3c"/>
       <rect x="4" y="-6" width="4" height="6" fill="#f3ece2"/><path d="M0 -5 Q6 -15 12 -5 Z" fill="#b5653a"/>
       <rect x="-3" y="-4" width="3" height="4" fill="#f3ece2"/><path d="M-6 -3.5 Q-1.5 -10 3 -3.5 Z" fill="#a0694a"/>` },
-    { id: 'baumhaus', name: 'Baumhaus', group: 'wald', price: 20, d: () => `
+    { id: 'baumhaus', name: 'Baumhaus', group: 'wald', price: 20, home: { ws: 8, win: [[0, -40]], flag: [0, -86] }, d: () => `
       <rect x="-5" y="-60" width="10" height="60" fill="${DWOOD}"/>${crown(0, -68, 20, '#2e9e44')}
       <rect x="-14" y="-48" width="28" height="18" fill="${WOOD}"/><path d="M-17 -47 L0 -60 L17 -47 Z" fill="#b23a12"/><rect x="-4" y="-44" width="8" height="8" fill="#ffe08a"/>
       <path d="M8 -30 L12 0 M14 -30 L18 0 M9 -24 h6 M10 -17 h6 M11 -10 h6 M12 -3 h6" stroke="#5a3a26" stroke-width="1.4"/>` },
@@ -527,7 +568,7 @@
       <path d="M-4 -48 h8 v48 h-8 Z" fill="${WATER}"/><path d="M-2 -40 v6 M2 -30 v6 M-1 -18 v6" stroke="#fff" stroke-width="1.4" opacity=".8"/>
       <ellipse cx="0" cy="-2" rx="16" ry="3.5" fill="${WATER}"/><circle cx="-8" cy="-4" r="2" fill="#fff" opacity=".8"/><circle cx="8" cy="-5" r="1.6" fill="#fff" opacity=".8"/>` },
     // --- Geographie ---
-    { id: 'leuchtturm', name: 'Leuchtturm', group: 'geo', price: 18, d: () => `
+    { id: 'leuchtturm', name: 'Leuchtturm', group: 'geo', price: 18, home: { ws: 7, win: [[0, -27], [0, -54]], flag: [0, -66] }, d: () => `
       <path d="M-9 0 L-6 -50 L6 -50 L9 0 Z" fill="#fff" ${OL}/>
       <path d="M-8.4 -12 L8.4 -12 L7.8 -22 L-7.8 -22 Z M-7.2 -32 L7.2 -32 L6.6 -42 L-6.6 -42 Z" fill="#1e88e5"/>
       <rect x="-10" y="-51" width="20" height="2.4" fill="#3d4652"/><rect x="-7" y="-58" width="14" height="8" fill="#ffe08a"/>
@@ -552,7 +593,7 @@
     { id: 'zelt', name: 'Zelt', group: 'geo', price: 7, d: () => `
       <path d="M0 -32 v-6" stroke="${DWOOD}" stroke-width="1.6"/><path d="M0 -38 l7 2 l-7 2" fill="#f2b01e"/>
       <path d="M-24 0 L0 -32 L24 0 Z" fill="#00a5a0"/><path d="M0 -32 L-6 0 H6 Z" fill="#00857f"/>` },
-    { id: 'teleskop', name: 'Sternwarte', group: 'geo', price: 16, d: () => `
+    { id: 'teleskop', name: 'Sternwarte', group: 'geo', price: 16, home: { ws: 7, win: [[-10, -14], [10, -14]], flag: [0, -40] }, d: () => `
       <rect x="-16" y="-22" width="32" height="22" fill="#e3eef7" ${OL}/><path d="M-18 -22 A18 18 0 0 1 18 -22 Z" fill="#9aa6b2"/>
       <rect x="-3" y="-40" width="6" height="16" fill="#1d3f9e" transform="rotate(30 0 -26)"/><rect x="-4" y="-12" width="8" height="12" fill="${DWOOD}"/>` },
     // --- Bücher ---
@@ -590,7 +631,7 @@
       <ellipse cx="0" cy="-22" rx="12" ry="3" fill="#8a5236"/><ellipse cx="0" cy="-34" rx="7" ry="2.2" fill="#8a5236"/>
       <path d="M-12 -22 q-2 8 -3 16 M12 -22 q2 8 3 16 M-7 -34 q-1 5 -2 11 M7 -34 q1 5 2 11" stroke="#6e3f2a" stroke-width="2.4" fill="none" stroke-linecap="round"/>
       <circle cx="0" cy="-38" r="2.4" fill="#6e3f2a"/>` },
-    { id: 'schokohaus', name: 'Schokohäuschen', group: 'schoko', price: 20, d: () => `
+    { id: 'schokohaus', name: 'Schokohäuschen', group: 'schoko', price: 20, home: { ws: 7, win: [[-12.5, -16], [12.5, -16]], flag: [0, -46] }, d: () => `
       <rect x="-20" y="-28" width="40" height="28" fill="#a0694a"/><path d="M-24 -26 L0 -46 L24 -26 Z" fill="#6e3f2a"/>
       <path d="M-24 -26 q3 4 6 0 q3 4 6 0 q3 4 6 0 q3 4 6 0 q3 4 6 0 q3 4 6 0 q3 4 6 0 q3 4 6 0" stroke="#fff" stroke-width="2" fill="none"/>
       <rect x="-6" y="-18" width="12" height="18" fill="#7b4a32"/><path d="M0 -18 v18 M-6 -12 h12 M-6 -6 h12" stroke="#5c3424"/>
@@ -628,6 +669,9 @@
       for (let i = 0; i < 7; i++) st += `<rect x="-5.5" y="${-44 + i * 5}" width="11" height="5" fill="${COLS[i % COLS.length]}"/><path d="M-3 ${-42 + i * 5} l1.2 1.5 l1.2 -1.5 M1.5 ${-42 + i * 5} l1.2 1.5 l1.2 -1.5" stroke="#fff" stroke-width=".6" fill="none" opacity=".8"/>`;
       return `<rect x="-5" y="-60" width="10" height="60" fill="${DWOOD}"/>${st}${crown(0, -68, 18, '#2e9e44')}`;
     } },
+    // --- Schweizer Hütten (mit Fenstern zum Wohnen) ---
+    { id: 'chalet', name: 'Schweizer Chalet', group: 'berge', price: 24, home: { ws: 8, win: [[-14, -34], [14, -34], [0, -46]], flag: [0, -62] }, d: c => swissChalet(c) },
+    { id: 'alphuette', name: 'Alphütte', group: 'berge', price: 16, home: { ws: 8, win: [[-13, -18], [13, -18]], flag: [0, -42] }, d: c => alpHut(c) },
   ];
   const GROUPS = {
     land: '🏞️ Landschaft', himmel: '✨ Himmel & Sternbilder', premium: '🌟 Premium', baeume: '🌳 Heimische Bäume', straeucher: '🌿 Sträucher & Hecken', weltbaeume: '🌍 Bäume der Welt', brunnen: '⛲ Brunnen',
@@ -774,40 +818,75 @@
     if (sd == null) return '';
     const [cx, y0] = m.P[sd], len = 174 - y0;
     if (len < 30) return '';
-    let s = `<g opacity="${night ? .85 : 1}"><ellipse cx="${f(cx)}" cy="${f(y0 + 2)}" rx="46" ry="11" fill="#f6fbff"/>`;
-    s += tongue(cx, y0, cx + 4, 170, 36, 21, r, f);
+    // Firnmulde: unregelmäßiges Schneefeld im Sattel, aus dem der Gletscher fließt
+    let s = `<g opacity="${night ? .85 : 1}">`
+      + `<path d="M${f(cx - 40)} ${f(y0 + 7)} Q${f(cx - 34)} ${f(y0 - 5)} ${f(cx - 16)} ${f(y0 - 4)} Q${f(cx - 4)} ${f(y0 - 10)} ${f(cx + 12)} ${f(y0 - 5)} Q${f(cx + 32)} ${f(y0 - 7)} ${f(cx + 42)} ${f(y0 + 6)} Q${f(cx + 18)} ${f(y0 + 13)} ${f(cx)} ${f(y0 + 11)} Q${f(cx - 22)} ${f(y0 + 13)} ${f(cx - 40)} ${f(y0 + 7)} Z" fill="#eaf2f9"/>`
+      + `<path d="M${f(cx - 30)} ${f(y0 + 8)} Q${f(cx)} ${f(y0 + 14)} ${f(cx + 32)} ${f(y0 + 7)}" stroke="#d3e5f2" stroke-width="1.8" fill="none" stroke-linecap="round" opacity=".7"/>`;
+    s += tongue(cx, y0 + 4, cx + 4, 170, 34, 19, r, f);
     return s + '</g>';
   }
-  // Gletscherzunge entlang einer S-förmigen Mittellinie; Breite nimmt zur Stirn hin ab
+  // Gletscherzunge entlang einer S-förmigen Mittellinie; Breite nimmt zur Stirn hin ab.
+  // Schichten: Schutt der Seitenmoränen, Eis mit bläulichen Rändern, Firn oben, Mittelmoräne, Spalten, Ogiven, runde Stirn mit Gletschertor.
   function tongue(x0, y0, x1, y1, w0, w1, r, f, small = false) {
     const bz = (t, a, b, c, d) => (1 - t) ** 3 * a + 3 * (1 - t) ** 2 * t * b + 3 * (1 - t) * t * t * c + t ** 3 * d;
     const c1 = [x0 - (small ? 4 : 16), y0 + (y1 - y0) * .32], c2 = [x1 + (small ? 4 : 18), y0 + (y1 - y0) * .66];
-    const N = 14, L = [], R = [], M = [], Mo = [];
+    const N = 20, Mo = [];
     for (let i = 0; i <= N; i++) {
       const t = i / N, x = bz(t, x0, c1[0], c2[0], x1), y = bz(t, y0, c1[1], c2[1], y1);
       const t2 = Math.min(1, t + .02), dx = bz(t2, x0, c1[0], c2[0], x1) - x, dy = bz(t2, y0, c1[1], c2[1], y1) - y;
-      const n = Math.hypot(dx, dy) || 1, nx = -dy / n, ny = dx / n, w = w0 + (w1 - w0) * t;
-      L.push([x + nx * w, y + ny * w]); R.push([x - nx * w, y - ny * w]);
-      M.push([x - nx * w * .28, y - ny * w * .28]); Mo.push([x, y, nx, ny, w]);
+      const n = Math.hypot(dx, dy) || 1;
+      // Rand leicht unregelmäßig, damit es nicht wie ein Band aussieht
+      Mo.push([x, y, -dy / n, dx / n, (w0 + (w1 - w0) * t) * (1 + Math.sin(i * 1.3 + 1) * .035)]);
     }
+    const P = (k, a = 0, b = N) => Mo.slice(a, b + 1).map(([x, y, nx, ny, w]) => [x + nx * w * k, y + ny * w * k]);
     const line = pts => pts.map(p => f(p[0]) + ' ' + f(p[1])).join(' L');
-    let s = `<path d="M${line(L)} L${line([...R].reverse())} Z" fill="url(#glacier)"/>`;
-    // Seitenmoränen, Mittelmoräne
-    s += `<path d="M${line(L)}" stroke="#8a8f96" stroke-width="${small ? 1.4 : 2.8}" fill="none" stroke-linecap="round" opacity=".9"/>`;
-    s += `<path d="M${line(R)}" stroke="#7d828a" stroke-width="${small ? 1.4 : 2.8}" fill="none" stroke-linecap="round" opacity=".9"/>`;
-    if (!small) s += `<path d="M${line(M.slice(2))}" stroke="#6f747b" stroke-width="1.5" fill="none" opacity=".85"/>`;
-    // Spalten: unregelmäßig verteilt, quer zur Fließrichtung, talwärts gebogen
-    const n = small ? 3 : 14;
+    const band = (k1, k2, a = 0, b = N) => `M${line(P(k1, a, b))} L${line(P(k2, a, b).reverse())} Z`;
+    const [ex, ey, enx, eny, ew] = Mo[N], ux = eny, uy = -enx; // ux/uy: talwärts
+    const ux0 = i => Mo[i][3], uy0 = i => -Mo[i][2];
+    // runde Stirn: Bogen von rechts nach links um das Zungenende
+    const lobe = `Q${f(ex + enx * ew * 1.05 + ux * ew * .55)} ${f(ey + eny * ew * 1.05 + uy * ew * .55)} ${f(ex + ux * ew * .62)} ${f(ey + uy * ew * .62)} Q${f(ex - enx * ew * 1.05 + ux * ew * .55)} ${f(ey - eny * ew * 1.05 + uy * ew * .55)} ${f(ex - enx * ew)} ${f(ey - eny * ew)}`;
+    let s = '';
+    // Seitenmoränen: Schuttbänder entlang der Ränder (unter dem Eis, etwas breiter)
+
+    // Eiskörper
+    s += `<path d="M${line(P(1))} ${lobe} L${line(P(-1).reverse())} Z" fill="url(#glacier)"/>`;
+    // Seitenmoränen als lockerer Schutt entlang beider Ränder
+    if (!small) [1.02, -1.02].forEach((k, j) => { s += `<path d="M${line(P(k, 3))}" stroke="#a69f97" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-dasharray="${j ? '5 2 2 3' : '4 3 6 2'}" opacity=".7"/>`
+      + `<path d="M${line(P(k * 1.08, 5))}" stroke="#8d867f" stroke-width="1" fill="none" stroke-linecap="round" stroke-dasharray="1.5 4" opacity=".6"/>`; });
+    // bläuliche Ränder, helle Mitte
+    s += `<path d="${band(1, .7, 4)}" fill="#a8cde6" opacity=".3"/><path d="${band(-1, -.7, 4)}" fill="#a8cde6" opacity=".3"/>`;
+    // Firnlinie: oben schneebedeckt (Verlauf im Eis), hier nur ein paar zarte Schneewellen
+    const fl = Math.round(N * .36);
+    for (let i = 2; i < fl; i += 3) { const [x, y, nx, ny, w] = Mo[i]; s += `<path d="M${f(x + nx * w * .7)} ${f(y + ny * w * .7)} Q${f(x + ux0(i) * 2)} ${f(y + uy0(i) * 2)} ${f(x - nx * w * .7)} ${f(y - ny * w * .7)}" stroke="#ffffff" stroke-width="2" fill="none" opacity=".55"/>`; }
+    // Mittelmoräne: dunkler Schuttstreifen, beginnt unter der Firnlinie
+    if (!small) s += `<path d="M${line(P(-.2, fl + 2, N - 1))}" stroke="#8a837c" stroke-width=".9" fill="none" stroke-linecap="round" opacity=".45"/>`;
+    // Spalten im steilen Mittelteil: kurze, talwärts gebogene Risse mit Schatten und Lichtkante
+    const n = small ? 3 : 9;
     for (let k = 0; k < n; k++) {
-      const i = 2 + Math.floor(r() * (N - 4)), [x, y, nx, ny, w] = Mo[i];
-      const off = (r() - .5) * w * 1.2, len = w * (.25 + r() * .3);
-      const ax = x + nx * off - nx * len / 2, ay = y + ny * off - ny * len / 2, bx = ax + nx * len, by = ay + ny * len;
-      s += `<path d="M${f(ax)} ${f(ay)} Q${f((ax + bx) / 2 + ny * 2.5)} ${f((ay + by) / 2 + 2.5)} ${f(bx)} ${f(by)}" stroke="#7fb6d9" stroke-width="${small ? .9 : 1.2}" fill="none" stroke-linecap="round"/>`;
+      const i = fl + 1 + Math.floor(r() * (N * .42)), [x, y, nx, ny, w] = Mo[Math.min(N - 3, i)];
+      const ka = -.75 + r() * 1.25, kb = Math.min(.8, ka + .14 + r() * .2);
+      const ax = x + nx * w * ka, ay = y + ny * w * ka, bx = x + nx * w * kb, by = y + ny * w * kb, bend = 1.6 + r() * 1.4;
+      const j = Math.min(N - 3, i), d = `M${f(ax)} ${f(ay)} Q${f((ax + bx) / 2 + ux0(j) * bend)} ${f((ay + by) / 2 + uy0(j) * bend)} ${f(bx)} ${f(by)}`;
+      s += `<path d="${d}" stroke="#6f9fc6" stroke-width="${small ? .7 : .85}" fill="none" stroke-linecap="round" opacity=".75"/>`
+        + `<path d="${d}" stroke="#ffffff" stroke-width=".5" fill="none" stroke-linecap="round" opacity=".7" transform="translate(${f(ux0(j) * .7)} ${f(uy0(j) * .7)})"/>`;
     }
-    // Gletscherstirn mit blauem Eis und Gletschertor
-    const [ex, ey] = [x1, y1], ew = w1;
-    s += `<path d="M${f(ex - ew)} ${f(ey - 2)} L${f(ex + ew)} ${f(ey - 2)} L${f(ex + ew * .85)} ${f(ey + 6)} L${f(ex - ew * .85)} ${f(ey + 6)} Z" fill="#6fb6e0"/>`;
-    if (!small) s += `<path d="M${f(ex - 3)} ${f(ey + 6)} q3.5 -7 7 0 Z" fill="#2f6f9a"/>`;
+    // Ogiven: zarte, talwärts gewölbte Bänder im unteren Teil
+    if (!small) for (let i = N - 7; i <= N - 1; i += 2) {
+      const [x, y, nx, ny, w] = Mo[i], ax = x + nx * w * .9, ay = y + ny * w * .9, bx = x - nx * w * .9, by = y - ny * w * .9;
+      s += `<path d="M${f(ax)} ${f(ay)} Q${f(x + ux0(i) * w * .5)} ${f(y + uy0(i) * w * .5)} ${f(bx)} ${f(by)}" stroke="#9cc6e3" stroke-width="1.4" fill="none" opacity=".4"/>`;
+    }
+    // Gletscherstirn: blaue Eiswand mit Streifen, darunter das dunkle Gletschertor
+    s += `<path d="M${f(ex + enx * ew)} ${f(ey + eny * ew)} ${lobe} Q${f(ex + ux * ew * .2)} ${f(ey + uy * ew * .2)} ${f(ex + enx * ew)} ${f(ey + eny * ew)} Z" fill="#7fbde3" opacity=".75"/>`;
+    if (!small) {
+      const gx = ex + ux * ew * .5, gy = ey + uy * ew * .5;
+      s += `<path d="M${f(gx - 4)} ${f(gy + 2)} Q${f(gx - 4)} ${f(gy - 5)} ${f(gx)} ${f(gy - 5.5)} Q${f(gx + 4)} ${f(gy - 5)} ${f(gx + 4)} ${f(gy + 2)} Z" fill="#244d70"/>`;
+      // Endmoräne: lose Steine rund um die Stirn
+      for (let k = 0; k < 9; k++) {
+        const a = (k / 8 - .5) * 2.6, rr = ew * (1.05 + r() * .25);
+        const px = ex + enx * Math.sin(a) * rr + ux * Math.cos(a) * rr * .7, py = ey + eny * Math.sin(a) * rr + uy * Math.cos(a) * rr * .7;
+        s += `<ellipse cx="${f(px)}" cy="${f(py)}" rx="${f(1.2 + r() * 1.2)}" ry="${f(.8 + r() * .6)}" fill="${r() < .5 ? '#8c8680' : '#a39d95'}"/>`;
+      }
+    }
     return s;
   }
 
@@ -1082,7 +1161,7 @@
         }
         return s;
       },
-      mid: ({ X }) => `<g transform="translate(${X + 110} 206)"><path d="M-18 0 A18 16 0 0 1 18 0 Z" fill="#f4f9fd"/><path d="M-18 0 A18 16 0 0 1 18 0" stroke="#cfe6f5" stroke-width="1" fill="none"/><path d="M-14 -6 H14 M-9 -12 H9 M-6 0 V-6 M6 0 V-6 M0 -6 V-12" stroke="#cfe6f5" stroke-width=".9"/><path d="M12 0 v-7 a5 5 0 0 1 10 0 v7 Z" fill="#e6f0f8"/><path d="M14 0 v-5 a3 3 0 0 1 6 0 v5 Z" fill="#3a4a60"/></g>
+      shore: ({ X }) => `<g transform="translate(${X + 110} 206)"><path d="M-18 0 A18 16 0 0 1 18 0 Z" fill="#f4f9fd"/><path d="M-18 0 A18 16 0 0 1 18 0" stroke="#9fbdd6" stroke-width="1.2" fill="none"/><path d="M-14 -6 H14 M-9 -12 H9 M-6 0 V-6 M6 0 V-6 M0 -6 V-12" stroke="#b4cde2" stroke-width=".9"/><path d="M12 0 v-7 a5 5 0 0 1 10 0 v7 Z" fill="#e6f0f8"/><path d="M14 0 v-5 a3 3 0 0 1 6 0 v5 Z" fill="#3a4a60"/></g>
         <g transform="translate(${X + 250} 212)"><rect x="-14" y="-6" width="28" height="4" rx="1" fill="#a0784f"/><path d="M-16 0 H14 Q20 0 18 -5" stroke="#5a4a3a" stroke-width="1.4" fill="none"/><path d="M-10 -6 v6 M10 -6 v6" stroke="#5a4a3a" stroke-width="1.2"/></g>` },
 
     // Tundra: weite, flache Ebene mit Zwergsträuchern, Flechtensteinen und einem Zelt
@@ -1132,6 +1211,7 @@
     const sig = SIG[reg.id] || {};
     const lvl = reg.need >= 20 ? 3 : reg.need >= 12 ? 2 : reg.need ? 1 : 0;
     const ctx = { X, r, c, sea: c.sea, winter: c.sea === 'winter', night, has, land: LAND[c.sea], RW, H, reg, lvl, tod: c.tod, rs: prng(reg.i * 131 + 7) };
+    HOME_CTX[reg.id] = ctx;   // für Wohnungen, deren Lage von der Landschaft abhängt (z. B. Sternwarte auf dem Gipfel)
     const part = k => (sig.replace && sig.replace[k] ? sig.replace[k](ctx) : bio && bio[k] ? bio[k](ctx) : '') + (sig[k] ? sig[k](ctx) : '');
     s += part('sky');
 
@@ -1266,7 +1346,12 @@
      - Alles ist fest aus der Gebiets-ID berechnet → bei jedem Öffnen gleich. Die Platz-IDs („wald:af3“) bleiben,
        damit gespeicherte Plätze erhalten bleiben (af = vordere, ab = hintere Hälfte).
      Gibt es mehr Tiere als Plätze, werden nur die neuesten gezeigt (der Rest „kuschelt im Tierhaus“). */
-  const SPOTS_PER_REGION = 18;   // so viele Plätze hat ein Gebiet höchstens
+  /* Seit Feen v22 / Tiere v20 ist die Wiese luftiger: 8 statt 18 Plätze (6 statt 12, wo hinten Wasser ist).
+     Die Plätze werden weiter genau wie früher aus 18 bzw. 12 berechnet; davon bleiben nur die in KEEP genannten stehen.
+     So stehen alle übrigen Plätze genau dort, wo sie vorher waren, und ihre IDs bleiben gleich. */
+  const SPOTS_PER_REGION = 8;    // so viele Plätze hat ein Gebiet höchstens
+  const GEN_SPOTS = 18;          // so viele werden (wie früher) berechnet
+  const KEEP = { 18: ['af0', 'af2', 'af4', 'af6', 'af8', 'ab1', 'ab4', 'ab7'], 12: ['af0', 'af2', 'af4', 'ab1', 'ab3', 'ab5'] };
   // few: Plätze in Gebieten mit wenig Wiese (z. B. Wasser hinten, Fläche niedriger als minFull) – so bleiben sie verstreut
   const ANIMAL_AREA = { top: 190, bottom: 261, small: 24, big: 32, gap: 3, minFull: 70, few: 12,
     biomeTop: { kueste: 216, polar: 216, insel: 216, vulkan: 216, see: 206, fjord: 214, schlucht: 210 } };
@@ -1275,7 +1360,7 @@
   function regionSpots(reg) {
     if (spotCache[reg.id]) return spotCache[reg.id];
     const A = ANIMAL_AREA, X = reg.i * RW, top = Math.max(A.top, A.biomeTop[reg.biome] || 0);
-    const count = A.bottom - top >= A.minFull ? SPOTS_PER_REGION : A.few, half = Math.ceil(count / 2);
+    const count = A.bottom - top >= A.minFull ? GEN_SPOTS : A.few, half = Math.ceil(count / 2);
     const sizeAt = y => Math.round(A.small + (A.big - A.small) * Math.min(1, Math.max(0, (y - A.top) / (A.bottom - A.top))));
     const free = (pl, b) => pl.every(q => b.x + b.size / 2 + A.gap <= q.x - q.size / 2 || q.x + q.size / 2 + A.gap <= b.x - b.size / 2
       || b.y + A.gap <= q.y - q.size || q.y + A.gap <= b.y - b.size);
@@ -1299,8 +1384,9 @@
       ? { x: X + 20 + n * 40, y: 255, size: 32 } : { x: X + 20 + (n - half) * 40 + (n % 2 ? 6 : -6), y: 221, size: 27 });
     placed.sort((a, b) => b.y - a.y || a.x - b.x);   // vordere Hälfte = af0…af8, hintere = ab0…ab8 (jeweils von links)
     const front = placed.slice(0, half).sort((a, b) => a.x - b.x), back = placed.slice(half).sort((a, b) => a.x - b.x);
-    return (spotCache[reg.id] = [...front.map((b, k) => ({ ...b, id: `${reg.id}:af${k}`, reg: reg.id })),
-      ...back.map((b, k) => ({ ...b, id: `${reg.id}:ab${k}`, reg: reg.id }))]);
+    const all = [...front.map((b, k) => ({ ...b, id: `${reg.id}:af${k}`, reg: reg.id })), ...back.map((b, k) => ({ ...b, id: `${reg.id}:ab${k}`, reg: reg.id }))];
+    const keep = KEEP[count];
+    return (spotCache[reg.id] = keep ? all.filter(sp => keep.includes(sp.id.slice(reg.id.length + 1))) : all);
   }
   const spotList = openRegs => openRegs.flatMap(regionSpots);
   // 1. Tiere mit selbst gewähltem Platz stehen dort. 2. Der Rest bekommt automatisch einen freien Platz
@@ -1314,7 +1400,8 @@
     });
     const done = new Set(out.map(o => o.a.id));
     const rest = animals.filter(a => !done.has(a.id));
-    rest.slice(-Math.max(0, spots.length - used.size)).forEach(a => {
+    const freeN = spots.length - used.size;   // Achtung: slice(-0) wäre die ganze Liste → bei voller Wiese gar nichts verteilen
+    (freeN > 0 ? rest.slice(-freeN) : []).forEach(a => {
       let h = hashId(a.id) % spots.length;
       while (used.has(h)) h = (h + 1) % spots.length;
       used.add(h);
@@ -1328,7 +1415,7 @@
     return REGIONS.filter(r => unlocked.includes(r.id));
   };
   // Für die App: wer steht wo? [{ id, spot, reg }]
-  const placeAnimals = (map, animals) => animalSpots(openRegsOf(map), animals, map?.animalSpots || {}).map(o => ({ id: o.a.id, spot: o.sp.id, reg: o.sp.reg }));
+  const placeAnimals = (map, animals) => animalSpots(openRegsOf(map), onMeadow(map, animals), map?.animalSpots || {}).map(o => ({ id: o.a.id, spot: o.sp.id, reg: o.sp.reg }));
   const freeAnimalSpot = (map, animals) => {
     const taken = new Set(placeAnimals(map, animals).map(p => p.spot));
     return spotList(openRegsOf(map)).find(s => !taken.has(s.id)) || null;
@@ -1336,12 +1423,163 @@
   // Plätze insgesamt: mit Liste der offenen Gebiete genau gezählt (Wassergebiete haben weniger), mit Zahl geschätzt
   const animalCapacity = open => Array.isArray(open) ? openRegsOf({ unlocked: open }).reduce((n, r) => n + regionSpots(r).length, 0) : open * SPOTS_PER_REGION;
 
+  /* ---------- Wohnungen: Fenster in Schlössern, Türmen und Hütten ----------
+     Wesen können in Gebäuden wohnen, statt auf der Wiese zu stehen. Dann schaut ihr Köpfchen aus einem Fenster,
+     und oben am Gebäude weht eine Fahne.
+     Gespeichert wird das in der Karte: map.homes = { Tier-ID: { w: Fenster-ID, at: Einzugszeit } },
+     die Fahnenfarbe (falls selbst gewählt) in map.flags = { Gebäude-ID: Farbe }.
+     Fenster-IDs:  "r:<Gebiet>:<n>"  = Gebäude, das fest zu einem Gebiet gehört (HOMES unten, Edition: EW.homes)
+                   "s:<Deko-Platz>:<n>" = gekauftes Gebäude auf einem Deko-Platz (Gadget mit home: {...})
+     Erweitern: einem Gadget `home: { win: [[x, y], …], ws: Fenstergröße, flag: [x, y] }` geben (Koordinaten wie in d()),
+     oder in HOMES / EW.homes ein Gebiet eintragen (x relativ zum linken Rand des Gebiets, auch bei `at: ctx => …`). Neue Fenster nur HINTEN anhängen,
+     damit die Nummern gleich bleiben. Unbekannte Fenster (z. B. aus einem neueren Backup) bleiben gespeichert,
+     das Wesen steht dann einfach wieder auf der Wiese. */
+  const HOME_CTX = {};
+  const HOMES = {
+    leuchtturmbucht: { name: 'Leuchtturm', ws: 7, win: [[292, 147], [292, 118]], flag: [292, 104] },
+    gaemsenpass: { name: 'Passhütte', ws: 6, win: [[176, 101]], flag: [182, 90] },
+    edelweissgipfel: { name: 'Almhütte', ws: 6, win: [[90, 183]], flag: [96, 168] },
+    schokoladental: { name: 'Schokoladenfabrik', ws: 7, win: [[70, 181], [94, 181]], flag: [70, 162] },
+    buecherdorf: { name: 'Bücherhäuser', ws: 6, win: [[90, 186], [118, 186], [250, 186]], flag: [118, 146] },
+    polarlichtebene: { name: 'Iglu', ws: 6, win: [[127, 201]], flag: [110, 190] },
+    sternenberg: { name: 'Sternwarte', ws: 5, at: ctx => { const [ax, py] = peakOf(ctx, 'top'), px = ax - ctx.X; return { win: [[px - 6, py - 1], [px + 6, py - 1]], flag: [px, py - 18] }; } },
+  };
+  // Dorfhäuser gibt es in jedem Dorf-Gebiet (außer es hat eigene Häuser, sig.noHouses)
+  const BIOME_HOMES = { dorf: { name: 'Dorfhäuser', ws: 6, win: [[101, 183], [241, 183]], flag: [110, 164] } };
+  const homeDef = reg => {
+    const d = HOMES[reg.id] || (!(SIG[reg.id] || {}).noHouses && BIOME_HOMES[reg.biome]);
+    if (!d) return null;
+    if (!d.at) return d;
+    if (!HOME_CTX[reg.id]) region(reg, { tod: 'tag', sea: 'sommer' }, new Set(), false);
+    return { ...d, ...d.at(HOME_CTX[reg.id]) };
+  };
+  // Alle Fenster der Karte: [{ id, b (Gebäude-ID), name, reg, x, y, ws }]
+  function homeWindows(map) {
+    const out = [], placed = map?.slots || {};
+    openRegsOf(map).forEach(reg => {
+      const d = homeDef(reg), X = reg.i * RW;
+      if (d) d.win.forEach(([x, y], n) => out.push({ id: `r:${reg.id}:${n}`, b: `r:${reg.id}`, name: d.name, reg: reg.id, x: X + +x, y: +y, ws: d.ws || 6, flag: [X + +d.flag[0], +d.flag[1]], fs: d.ws || 6 }));
+      SLOTS.filter(sl => sl.region === reg.id && placed[sl.id]).forEach(sl => {
+        const g = byId[placed[sl.id]], h = g && g.home;
+        if (h) h.win.forEach(([x, y], n) => out.push({ id: `s:${sl.id}:${n}`, b: `s:${sl.id}`, name: g.name, reg: reg.id, x: sl.x + x * sl.s, y: sl.y + y * sl.s, ws: (h.ws || 7) * sl.s,
+          flag: [sl.x + h.flag[0] * sl.s, sl.y + h.flag[1] * sl.s], fs: (h.ws || 7) * sl.s, sky: !!sl.sky, slot: sl.id }));
+      });
+    });
+    return out;
+  }
+  // Plätze in Gebäuden: jedes Gebäude hat SEATS_PER_WIN Plätze pro Fenster. Platz-IDs: "<Gebäude-ID>:<n>",
+  // die ersten n entsprechen den Fenster-IDs. Aus den Fenstern schauen nur ein paar Bewohner (täglich wechselnd).
+  const SEATS_PER_WIN = 3;
+  function homeBuildings(map) {
+    const byB = {};
+    homeWindows(map).forEach(w => { (byB[w.b] ||= { b: w.b, name: w.name, reg: w.reg, slot: w.slot, wins: [] }).wins.push(w); });
+    return Object.values(byB).map(B => ({ ...B, cap: B.wins.length * SEATS_PER_WIN, x: B.wins[0].x, y: B.wins[0].y }));
+  }
+  function homeSeats(map) {
+    const out = [];
+    homeBuildings(map).forEach(B => { for (let n = 0; n < B.cap; n++) out.push({ id: `${B.b}:${n}`, b: B.b, name: B.name, reg: B.reg, slot: B.slot, cap: B.cap }); });
+    return out;
+  }
+  // Wer wohnt wo? Nur gültige Plätze, jeder Platz nur einmal (wer zuerst eingezogen ist). [{ id, w, at, win (Platz) }]
+  function housedAnimals(map, animals) {
+    const seats = Object.fromEntries(homeSeats(map).map(w => [w.id, w])), used = new Set(), homes = map?.homes || {};
+    return animals.map(a => ({ a, h: homes[a.id] })).filter(o => o.h && seats[o.h.w])
+      .sort((p, q) => (p.h.at || 0) - (q.h.at || 0))
+      .filter(o => !used.has(o.h.w) && used.add(o.h.w)).map(o => ({ id: o.a.id, w: o.h.w, at: o.h.at || 0, win: seats[o.h.w] }));
+  }
+  const onMeadow = (map, animals) => { const h = new Set(housedAnimals(map, animals).map(o => o.id)); return animals.filter(a => !h.has(a.id)); };
+  // freie Plätze in Gebäuden (Name aus der ersten Fassung beibehalten)
+  const freeWindows = (map, animals) => { const used = new Set(housedAnimals(map, animals).map(o => o.w)); return homeSeats(map).filter(w => !used.has(w.id)); };
+  // Gebäude mit Bewohnern (nach Einzug sortiert) und wer gerade aus welchem Fenster schaut (wechselt täglich)
+  function buildingsWith(map, animals, day = Math.floor(Date.now() / 864e5)) {
+    const housed = housedAnimals(map, animals);
+    return homeBuildings(map).map(B => {
+      const res = housed.filter(h => h.win.b === B.b);
+      const start = res.length ? day % res.length : 0, k = Math.min(res.length, B.wins.length);
+      const peek = Array.from({ length: k }, (_, i) => res[(start + i) % res.length]);
+      return { ...B, residents: res, peek, free: B.cap - res.length };
+    });
+  }
+
+  // Ein Fenster mit Bewohner: warm beleuchtetes Bogenfenster mit Vorhängen, das Köpfchen schaut heraus,
+  // die Pfötchen liegen auf dem Fensterbrett
+  const hexOk = c => /^#[0-9a-f]{6}$/i.test(c || '');
+  let winN = 0;
+  function windowSvg(w, a, night, b) {
+    const s = w.ws, x = w.x, y = w.y, L = x - s * .75, R = x + s * .75, yb = y + s * .5, yt = y - s * .3, rr = s * .75;
+    const hole = `M${f1(L)} ${f1(yb)} V${f1(yt)} A${f1(rr)} ${f1(rr)} 0 0 1 ${f1(R)} ${f1(yt)} V${f1(yb)} Z`;
+    const hw = s * 1.85, hh = hw * .9, cid = `whc${++winN}`;
+    const head = a.svg.replace('viewBox="0 0 100 100"', 'viewBox="10 0 80 72"').replace('<svg', `<svg x="${f1(x - hw / 2)}" y="${f1(yb + s * .12 - hh)}" width="${f1(hw)}" height="${f1(hh)}"`);
+    const paw = hexOk(a.paw) ? a.paw : '#e9e2da', pawLine = shade(paw, .72);
+    const curtain = dx => { const e = x + dx * s * .75, m = x + dx * s * .3; return `<path d="M${f1(e)} ${f1(yt - s * .55)} Q${f1(m)} ${f1(yt - s * .2)} ${f1(e + (m - e) * .25)} ${f1(yb - s * .3)} L${f1(e)} ${f1(yb - s * .3)} Z" fill="${night ? '#f7c6a3' : '#f6b9c6'}" opacity=".92"/>`; };
+    const pawSvg = dx => `<ellipse cx="${f1(x + dx * s * .5)}" cy="${f1(yb - s * .02)}" rx="${f1(s * .24)}" ry="${f1(s * .16)}" fill="${paw}" stroke="${pawLine}" stroke-width="${f1(s * .045)}"/>`
+      + `<path d="M${f1(x + dx * s * .5 - s * .07)} ${f1(yb - s * .11)} v${f1(s * .08)} M${f1(x + dx * s * .5 + s * .07)} ${f1(yb - s * .11)} v${f1(s * .08)}" stroke="${pawLine}" stroke-width="${f1(s * .035)}" stroke-linecap="round"/>`;
+    return `<g class="w-anim w-home" data-action="w-house" data-b="${b || w.b}" data-id="${a.id}">
+      ${night ? `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(s * 1.5)}" fill="#ffd36b" opacity=".28"/>` : ''}
+      <path d="${hole}" fill="${night ? '#ffd56e' : '#f4dcae'}"/>
+      <path d="M${f1(L)} ${f1(yt)} A${f1(rr)} ${f1(rr)} 0 0 1 ${f1(R)} ${f1(yt)} Z" fill="#7a4a2a" opacity="${night ? .08 : .14}"/>
+      ${curtain(-1)}${curtain(1)}
+      <clipPath id="${cid}"><path d="${hole}"/></clipPath><g clip-path="url(#${cid})">${head}</g>
+      <path d="${hole}" fill="none" stroke="#fffaf2" stroke-width="${f1(s * .16)}" stroke-linejoin="round"/>
+      <path d="${hole}" fill="none" stroke="#6b5444" stroke-opacity=".35" stroke-width="${f1(s * .05)}" transform="translate(0 ${f1(s * .02)})"/>
+      <rect x="${f1(x - s * 1.02)}" y="${f1(yb - s * .02)}" width="${f1(s * 2.04)}" height="${f1(s * .34)}" rx="${f1(s * .1)}" fill="#b5835a" stroke="#7d5636" stroke-width="${f1(s * .045)}"/>
+      <rect x="${f1(x - s * .94)}" y="${f1(yb + s * .03)}" width="${f1(s * 1.88)}" height="${f1(s * .07)}" rx="${f1(s * .035)}" fill="#dcb084"/>
+      ${pawSvg(-1)}${pawSvg(1)}</g>`;
+  }
+  // Fahne oben am Gebäude: Mast mit goldener Kugel, wehendes Tuch mit Schwalbenschwanz, Glanzstreifen,
+  // Faltenschatten und einem kleinen Zeichen (Tiere: Pfote, Feen: Funkelstern)
+  let flagN = 0;
+  function flagSvg(x, y, k, col) {
+    const h = k * 2.3, fw = k * 1.8, fh = k * .95, px = x, top = y - h + k * .22, id = `wfl${++flagN}`;
+    const lite = hexOk(col) ? shade(col, 1.28) : '#ffffff', dark = hexOk(col) ? shade(col, .7) : '#00000055';
+    const wv = k * .2, ex = px + fw, nx = px + fw * .8;
+    const cloth = `M${f1(px)} ${f1(top)} C${f1(px + fw * .33)} ${f1(top - wv)} ${f1(px + fw * .66)} ${f1(top + wv)} ${f1(ex)} ${f1(top)} L${f1(nx)} ${f1(top + fh / 2)} L${f1(ex)} ${f1(top + fh)} C${f1(px + fw * .66)} ${f1(top + fh + wv)} ${f1(px + fw * .33)} ${f1(top + fh - wv)} ${f1(px)} ${f1(top + fh)} Z`;
+    const ex0 = px + fw * .4, ey = top + fh * .52, e = k * .2;
+    const emblem = EW
+      ? `<path d="M${f1(ex0)} ${f1(ey - e * 1.3)} Q${f1(ex0 + e * .22)} ${f1(ey - e * .22)} ${f1(ex0 + e * 1.3)} ${f1(ey)} Q${f1(ex0 + e * .22)} ${f1(ey + e * .22)} ${f1(ex0)} ${f1(ey + e * 1.3)} Q${f1(ex0 - e * .22)} ${f1(ey + e * .22)} ${f1(ex0 - e * 1.3)} ${f1(ey)} Q${f1(ex0 - e * .22)} ${f1(ey - e * .22)} ${f1(ex0)} ${f1(ey - e * 1.3)} Z" fill="#fff" opacity=".95"/>`
+      : `<ellipse cx="${f1(ex0)}" cy="${f1(ey + e * .45)}" rx="${f1(e * .75)}" ry="${f1(e * .6)}" fill="#fff" opacity=".95"/>`
+        + [[-.85, -.35], [-.3, -.85], [.3, -.85], [.85, -.35]].map(([dx, dy]) => `<circle cx="${f1(ex0 + dx * e)}" cy="${f1(ey + dy * e)}" r="${f1(e * .28)}" fill="#fff" opacity=".95"/>`).join('');
+    return `<g class="w-flag" pointer-events="none">
+      <path d="M${f1(px)} ${f1(y)} V${f1(y - h)}" stroke="#6a5444" stroke-width="${f1(Math.max(.7, k * .15))}" stroke-linecap="round"/>
+      <g class="w-flag-cloth" style="transform-origin:${f1(px)}px ${f1(top)}px">
+        <clipPath id="${id}"><path d="${cloth}"/></clipPath>
+        <path d="${cloth}" fill="${col}"/>
+        <g clip-path="url(#${id})">
+          <rect x="${f1(px)}" y="${f1(top - k)}" width="${f1(fw)}" height="${f1(k + fh * .26)}" fill="${lite}" opacity=".55"/>
+          <path d="M${f1(px + fw * .5)} ${f1(top - k)} C${f1(px + fw * .62)} ${f1(top + fh * .4)} ${f1(px + fw * .56)} ${f1(top + fh * .7)} ${f1(px + fw * .66)} ${f1(top + fh + k)} H${f1(ex + k)} V${f1(top - k)} Z" fill="#000" opacity=".1"/>
+          ${emblem}
+        </g>
+        <path d="${cloth}" fill="none" stroke="${dark}" stroke-width="${f1(k * .06)}" stroke-linejoin="round"/>
+      </g>
+      <circle cx="${f1(px)}" cy="${f1(y - h)}" r="${f1(k * .19)}" fill="#f4c24f" stroke="#c48f22" stroke-width="${f1(k * .05)}"/></g>`;
+  }
+  // Fenster + Fahnen eines Gebiets bzw. eines Gebäudes zeichnen; im Umzieh-Modus auch freie Fenster als Ziel zeigen
+  // Ein Gebäude zeichnen: Köpfchen in den Fenstern, Fahne; im Umzieh-Modus ein Ziel mit Zahl der freien Plätze
+  function homesSvg(blds, animalsById, o, night) {
+    let s = '';
+    blds.forEach(B => {
+      B.peek.forEach((h, i) => { const a = animalsById[h.id]; if (a) s += windowSvg(B.wins[i], a, night, B.b); });
+      if (B.residents.length) {
+        const w0 = B.wins[0], col = (o.flagOf && o.flagOf(B.b, B.residents[0].id)) || '#e53935';
+        s += flagSvg(w0.flag[0], w0.flag[1], w0.fs * 1.5, col);
+      }
+      if (o.moving) {
+        const w = B.wins[0], me = B.residents.some(h => h.id === o.moving), r = Math.max(6, w.ws * 1.1), full = B.free <= 0 && !me;
+        s += `<g class="w-aspot w-hspot ${full ? 'full' : 'empty'} ${me ? 'me' : ''}" data-action="w-aspot" data-spot="${B.b}">
+          <circle cx="${f1(w.x)}" cy="${f1(w.y)}" r="${f1(r)}" fill="rgba(255,255,255,${full ? .5 : .85})" stroke="${me ? '#f2b01e' : '#fff'}" stroke-width="${me ? 2.4 : 1.6}" stroke-dasharray="${me ? '0' : '3 2'}"/>
+          <text x="${f1(w.x)}" y="${f1(w.y)}" font-size="${f1(r * .8)}" text-anchor="middle">🏠</text>
+          <text x="${f1(w.x)}" y="${f1(w.y + r * .72)}" font-size="${f1(r * .48)}" font-weight="800" text-anchor="middle" fill="#3a2a4a">${me ? 'hier' : full ? 'voll' : B.free + ' frei'}</text></g>`;
+      }
+    });
+    return s;
+  }
+
   // Farbverläufe (Himmel, Gletscher, Nordlicht) – einmal pro Seite bzw. in jeder Vorschau
   const defsInner = () => `<defs>
     ${Object.entries(SKY).map(([k, v]) => `<linearGradient id="wsky-${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${v[0]}"/><stop offset=".55" stop-color="${v[1]}"/><stop offset="1" stop-color="${v[2]}"/></linearGradient>`).join('')}
     <linearGradient id="w-seam-l" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${COL.seam || '#ffffff'}" stop-opacity=".55"/><stop offset="1" stop-color="${COL.seam || '#ffffff'}" stop-opacity="0"/></linearGradient>
     <linearGradient id="w-seam-r" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${COL.seam || '#ffffff'}" stop-opacity="0"/><stop offset="1" stop-color="${COL.seam || '#ffffff'}" stop-opacity=".55"/></linearGradient>
-    <linearGradient id="glacier" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6fbff"/><stop offset=".6" stop-color="#d8ecf8"/><stop offset="1" stop-color="#a9d3ee"/></linearGradient>
+    <linearGradient id="glacier" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f9fd"/><stop offset=".45" stop-color="#dcedf8"/><stop offset=".8" stop-color="#bcdcf1"/><stop offset="1" stop-color="#9fcbea"/></linearGradient>
     <linearGradient id="aurora-ray" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${COL.aurora1 || '#3cf0c8'}" stop-opacity=".75"/><stop offset=".6" stop-color="${COL.aurora2 || '#1e88e5'}" stop-opacity=".25"/><stop offset="1" stop-color="${COL.aurora2 || '#1e88e5'}" stop-opacity="0"/></linearGradient>
     <linearGradient id="aurora" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${COL.aurora1 || '#3cf0c8'}" stop-opacity="0"/><stop offset=".5" stop-color="${COL.aurora1 || '#3cf0c8'}" stop-opacity=".55"/><stop offset="1" stop-color="${COL.aurora2 || '#1e88e5'}" stop-opacity="0"/></linearGradient>
     ${(EW && EW.defs) || ''}
@@ -1396,7 +1634,8 @@
 
     // Tiere auf feste, sich nie überschneidende Plätze setzen
     const animalsIn = {}, occupied = {};
-    animalSpots(openRegs, o.animals || [], map.animalSpots || {}).sort((p, q) => p.sp.y - q.sp.y).forEach(({ a, sp, i }) => {
+    const blds = buildingsWith(map, o.animals || []), animalsById = Object.fromEntries((o.animals || []).map(a => [a.id, a]));
+    animalSpots(openRegs, onMeadow(map, o.animals || []), map.animalSpots || {}).sort((p, q) => p.sp.y - q.sp.y).forEach(({ a, sp, i }) => {
       occupied[sp.id] = a.id;
       (animalsIn[sp.reg] ||= []).push({ y: sp.y, html: `<g class="w-anim" data-action="w-animal" data-id="${a.id}" style="animation-delay:${((i * 1.7) % 9).toFixed(1)}s"><rect x="${sp.x - sp.size / 2}" y="${sp.y - sp.size}" width="${sp.size}" height="${sp.size}" fill="transparent"/>${a.svg.replace('<svg', `<svg x="${sp.x - sp.size / 2}" y="${sp.y - sp.size}" width="${sp.size}" height="${sp.size}"`)}</g>` });
     });
@@ -1410,16 +1649,20 @@
       const sl = SLOTS.filter(x => x.region === reg.id);
       let s = region(reg, c, owned, false);
       if (!locked) {
-        sl.filter(x => x.sky).forEach(x => { if (placed[x.id]) s += gadgetAt(x, placed[x.id], c); });
+        const night = c.tod === 'nacht', regB = blds.filter(B => B.reg === reg.id);
+        // Gebäude des Gebiets: Bewohner in den Fenstern, Fahne
+        s += homesSvg(regB.filter(B => !B.slot), animalsById, o, night);
+        const withHomes = x => gadgetAt(x, placed[x.id], c) + homesSvg(regB.filter(B => B.slot === x.id), animalsById, o, night);
+        sl.filter(x => x.sky).forEach(x => { if (placed[x.id]) s += withHomes(x); });
         // Boden-Deko und Wesen nach Tiefe: was weiter hinten steht, wird zuerst gezeichnet
-        const depth = [...sl.filter(x => !x.sky && placed[x.id]).map(x => ({ y: x.y, html: gadgetAt(x, placed[x.id], c) })), ...(animalsIn[reg.id] || [])];
+        const depth = [...sl.filter(x => !x.sky && placed[x.id]).map(x => ({ y: x.y, html: withHomes(x) })), ...(animalsIn[reg.id] || [])];
         s += depth.sort((p, q) => p.y - q.y).map(o => o.html).join('');
         (map.finds || []).filter(f => f.region === reg.id).forEach(f => {
           const d = findById[f.type];
           if (d) s += `<g class="w-find" data-action="w-find" data-id="${f.id}" transform="translate(${reg.i * RW + f.x} ${f.y})">${d.d}</g>`;
         });
         // Tier versetzen: NUR die Pfoten-Plätze zeigen (keine Deko-Plätze)
-        if (o.moving) spotList([reg]).forEach(sp => {
+        if (o.moving && !o.homesOnly) spotList([reg]).forEach(sp => {
           const occ = occupied[sp.id], me = occ === o.moving, cy = sp.y - sp.size / 2;
           s += `<g class="w-aspot ${occ ? 'full' : 'empty'} ${me ? 'me' : ''}" data-action="w-aspot" data-spot="${sp.id}">
             <circle cx="${sp.x}" cy="${cy}" r="${(sp.size * .6).toFixed(1)}" fill="rgba(255,255,255,${occ ? .15 : .6})" stroke="${me ? '#f2b01e' : '#fff'}" stroke-width="${me ? 3 : 2}" stroke-dasharray="${me ? '0' : '4 3'}"/>
@@ -1490,6 +1733,10 @@
       buildSlots();
     }
     if (EW.signatures) Object.assign(SIG, EW.signatures);
+    if (EW.regions) Object.keys(HOMES).forEach(k => delete HOMES[k]);   // Gebäude der Tier-Gebiete gehören nicht zur Edition
+    if (EW.homes) Object.assign(HOMES, EW.homes);
+    if (EW.biomeHomes) { Object.keys(BIOME_HOMES).forEach(k => delete BIOME_HOMES[k]); Object.assign(BIOME_HOMES, EW.biomeHomes); }
+    else if (EW.regions) Object.keys(BIOME_HOMES).forEach(k => delete BIOME_HOMES[k]);
     if (EW.biomeHeights) Object.assign(BIOME, EW.biomeHeights);
     if (EW.animalTop) Object.assign(ANIMAL_AREA.biomeTop, EW.animalTop);
     if (EW.sky) Object.assign(SKY, EW.sky);
@@ -1512,6 +1759,6 @@
     RW, H, GADGETS: G, GROUPS, SLOTS, slotById, REGIONS, regionById, START_REGIONS, regionPrice, nextRegion, FINDS, byId, findById,
     canUnlock, choosableRegions, lockedRegions, regionNeed, landPreview, shownRegions,
     world, preview, previewFind, regionPreview, randomFind, timeOfDay, season, setSeason, curSeason, chest, animalCapacity, SPOTS_PER_REGION,
-    placeAnimals, freeAnimalSpot,
+    placeAnimals, freeAnimalSpot, homeWindows, homeBuildings, homeSeats, buildingsWith, housedAnimals, freeWindows, onMeadow, SEATS_PER_WIN,
   };
 })();

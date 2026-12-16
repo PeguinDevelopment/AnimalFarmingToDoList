@@ -43,6 +43,9 @@
         { name: 'flauschig grau', main: '#9aa3b5' },
         { name: 'nachtblau', main: '#56627f' },
         { name: 'eisblau', main: '#8fa7cf' },
+        { name: 'silbergrau', main: '#c3cad6' },
+        { name: 'kakaobraun', main: '#9c8576' },
+        { name: 'lavendel', main: '#a99cc8' },
       ],
       anchors: { hat: [26, 1], neck: [69, 22, 78], bow: [68, 32], flower: [32, 34] },
       draw: f => `
@@ -65,6 +68,9 @@
         { name: 'Schimmel', main: '#f2efea', mane: '#bdb6c4', muzzle: '#f7dfe2' },
         { name: 'Fuchs mit Blesse', main: '#d9905a', mane: '#f3dcb5', muzzle: '#f2c9a8', blaze: true },
         { name: 'Palomino', main: '#e8c27c', mane: '#fff3d6', muzzle: '#f6dcc0' },
+        { name: 'Rappe', main: '#5e4e4c', mane: '#2f2628', muzzle: '#a38d92' },
+        { name: 'Falbe', main: '#d9b98b', mane: '#5a4030', muzzle: '#efd6bd' },
+        { name: 'Apfelschimmel', main: '#c9c9cf', mane: '#6e6e78', muzzle: '#e8dfe2' },
       ],
       anchors: STD,
       draw: f => `
@@ -90,6 +96,8 @@
         { name: 'nussbraun', main: '#b59c80', belly: '#efe4d6', dark: '#6f5d4c' },
         { name: 'felsgrau', main: '#aaa49c', belly: '#ebe8e3', dark: '#635d57' },
         { name: 'sandhell', main: '#d8c4a6', belly: '#f7efe2', dark: '#8b7558' },
+        { name: 'schokobraun', main: '#8c6c52', belly: '#e8d8c6', dark: '#4a3a2c' },
+        { name: 'schneeweiß', main: '#efece7', belly: '#ffffff', dark: '#9a928a' },
       ],
       anchors: STD,
       draw: f => `
@@ -119,6 +127,9 @@
         { name: 'cremeweiß', main: '#f6ead4', ear: '#d6b48a', snout: '#fffaf0' },
         { name: 'mit Augenfleck', main: '#fbf6ee', ear: '#5b4a46', snout: '#fff', patch: '#8a6a58' },
         { name: 'grau', main: '#c3c2d0', ear: '#8e8ea3', snout: '#eeeef4' },
+        { name: 'schwarz', main: '#5c565a', ear: '#3a3438', snout: '#cfc2bd' },
+        { name: 'rotblond', main: '#e8a070', ear: '#b8683a', snout: '#fbe0c8' },
+        { name: 'silber', main: '#dfe2ea', ear: '#a3a8b8', snout: '#f7f8fb' },
       ],
       anchors: STD,
       draw: f => `
@@ -141,6 +152,8 @@
         { name: 'bengalorange', main: '#f28c28', light: '#fff8ef', stripes: '#3a2a26' },
         { name: 'goldtiger', main: '#f2b55a', light: '#fffaf0', stripes: '#b5652e' },
         { name: 'weißer Tiger', main: '#f6f5f2', light: '#ffffff', stripes: '#4a4a55' },
+        { name: 'Silbertiger', main: '#d8dbe2', light: '#ffffff', stripes: '#5a6070' },
+        { name: 'Schokotiger', main: '#c98a5a', light: '#fff4e8', stripes: '#5a3424' },
       ],
       anchors: STD,
       draw: f => `
@@ -173,6 +186,8 @@
         { name: 'schokobraun', main: '#6f4a35', light: '#dcc3a8', dark: '#47301f' },
         { name: 'haselnuss', main: '#b08562', light: '#f2e4d3', dark: '#7a5638' },
         { name: 'Seeotter', main: '#7a6a60', light: '#ece6de', dark: '#4f433c' },
+        { name: 'goldbraun', main: '#a8784e', light: '#f4e2c8', dark: '#6a4a2c' },
+        { name: 'sandhell', main: '#d6c2ab', light: '#fbf3ea', dark: '#9a8068' },
       ],
       anchors: STD,
       draw: (f, l) => {
@@ -210,6 +225,9 @@
         { name: 'creme', main: '#f4e4c6', belly: '#fff8ea' },
         { name: 'schneeweiß', main: '#fbfaf7', belly: '#ffffff' },
         { name: 'braun getigert', main: '#c9a07a', belly: '#f0dfcc', stripes: '#8e6747' },
+        { name: 'schwarz mit Lätzchen', main: '#57525e', belly: '#fbfaf7' },
+        { name: 'silber getigert', main: '#c8ccd4', belly: '#f4f5f8', stripes: '#8a8f9c' },
+        { name: 'orange', main: '#f2a462', belly: '#fde3c6' },
       ],
       anchors: STD,
       draw: f => `
@@ -235,6 +253,9 @@
         { name: 'hellbraun', main: '#d2b094', belly: '#f3e4d6' },
         { name: 'grau', main: '#bdb8c6', belly: '#ecebf1' },
         { name: 'karamell', main: '#e9c99f', belly: '#fbefdd' },
+        { name: 'schokobraun', main: '#9a7058', belly: '#e8d2c0' },
+        { name: 'blaugrau', main: '#a3abbf', belly: '#e4e8f0' },
+        { name: 'schwarz', main: '#5e5862', belly: '#d9d3dc' },
       ],
       anchors: STD,
       draw: f => `
@@ -258,6 +279,8 @@
         { name: 'rotfuchs', main: '#f0955a', light: '#fff4e6', dark: '#5a4148' },
         { name: 'goldfuchs', main: '#f4b860', light: '#fff7e8', dark: '#6b5146' },
         { name: 'polarfuchs', main: '#eef0f6', light: '#ffffff', dark: '#9aa0b8' },
+        { name: 'Silberfuchs', main: '#8e8e9c', light: '#f4f4f8', dark: '#3a3640' },
+        { name: 'Schokofuchs', main: '#b8704a', light: '#fff0e0', dark: '#3a2a28' },
       ],
       anchors: STD,
       draw: f => `
@@ -284,6 +307,8 @@
         { name: 'schneeweiß', main: '#fbf8f2', inner: '#efe2d3', snout: '#f3ece2' },
         { name: 'vanille', main: '#f7efdf', inner: '#e9d6bc', snout: '#fbf5ea' },
         { name: 'frostig', main: '#f2f6fb', inner: '#d9e3f0', snout: '#ffffff' },
+        { name: 'honigcreme', main: '#f6e6c4', inner: '#e6caa0', snout: '#fbf1de' },
+        { name: 'silbern', main: '#e6e9ee', inner: '#c8ced8', snout: '#f4f6f8' },
       ],
       anchors: STD,
       draw: f => `
@@ -308,6 +333,8 @@
         { name: 'blond', main: '#e7bf85', fringe: '#d4a464', muzzle: '#f4d8c2' },
         { name: 'schoko', main: '#8a5a43', fringe: '#704532', muzzle: '#c9988a' },
         { name: 'creme', main: '#f1dfbf', fringe: '#e2c697', muzzle: '#f6dccf' },
+        { name: 'schwarz', main: '#4c403e', fringe: '#3a2e2c', muzzle: '#a08b86' },
+        { name: 'silbergrau', main: '#b8aa98', fringe: '#9a8c7a', muzzle: '#e0d0c4' },
       ],
       anchors: { hat: [20, 1.05], neck: [72, 28, 72], bow: [67, 26], flower: [32, 27] },
       draw: f => `
@@ -338,6 +365,9 @@
         { name: 'sonnengelb', main: '#ffd84d', wing: '#f5c531' },
         { name: 'butterweich', main: '#ffe68f', wing: '#f7d466' },
         { name: 'aprikose', main: '#ffc86e', wing: '#f3b14e' },
+        { name: 'zitronig', main: '#fff07a', wing: '#f0dc50' },
+        { name: 'braun gefleckt', main: '#d2b382', wing: '#a5845a' },
+        { name: 'cremeweiß', main: '#fff6dc', wing: '#f0e2b0' },
       ],
       anchors: { hat: [23, 0.85], neck: [63, 31, 69], bow: [62, 28], flower: [37, 29] },
       draw: f => `

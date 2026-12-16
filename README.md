@@ -44,10 +44,13 @@ Beide Editionen lassen sich nebeneinander installieren. Sie haben getrennte Spei
 - **Suchen:** Das Suchfeld oben in Listen findet Aufgaben in allen Listen, auch über Mini-Schritte, Notizen und „Worauf?“ (Groß/klein und Akzente egal)
 
 **Babytiere**
-- 12 Tierarten mit mehreren Fellfarben, z. B. Pinguin-Küken, Steinböckchen, Highland-Kälbchen und Otterbaby
+- 12 Tierarten mit je 5–8 Fellfarben (74 insgesamt), z. B. Pinguin-Küken, Steinböckchen, Highland-Kälbchen und Otterbaby
 - Nach einer einstellbaren Zahl von Haken schlüpft ein Tier aus einem Ei
 - Zubehör wie Häkelmütze, Häkelschal, Buch oder Schokolade in 16 Farben (Feen: 18); Name, Fell und Outfit sind frei änderbar
-- Jedes Tier hat einen festen Platz auf der Wiese und kann versetzt werden; Tiere stehen frei verstreut bis zur Baumgrenze (hinten etwas kleiner), überlappen sich aber nie; Gebiete mit Wasser hinten haben 12 statt 18 Plätze
+- Jedes Tier hat einen festen Platz auf der Wiese und kann versetzt werden (📍 Umziehen); Tiere stehen frei verstreut bis zur Baumgrenze (hinten etwas kleiner), überlappen sich aber nie; jedes Gebiet hat 8 Plätze, Gebiete mit Wasser hinten 6
+- **Wohnen in Gebäuden:** Tiere können in Häuser, Hütten, Türme und Schlösser ziehen, die schon auf der Karte stehen (z. B. Leuchtturm, Passhütte, Iglu, Sternwarte; Feen: Feenschloss, Wolkenschloss, Rosenschloss …) oder im Laden gekauft wurden (Berghütte, Baumhaus, Leuchtturm, Sternwarte, Schokohäuschen, Schweizer Chalet, Alphütte; Feen: Türmchen, Hexenturm, Wolkenburg, Pilzhaus, Feen-Baumhaus, Schneckenhaus, Blütenkelch-Haus, Windmühle, Wassermühle). Jedes Gebäude hat **3 Plätze pro Fenster**; aus den Fenstern schauen ein paar Bewohner heraus (wechselt täglich), oben weht eine Fahne. Ein Köpfchen antippen zeigt alle Bewohner des Hauses und die Fahnenfarbe (frei wählbar, sonst die Kategoriefarbe des ersten Bewohners).
+- **Wiese voll?** Beim Schlüpfen wird gefragt, wer in ein Haus zieht. Sind auch alle Häuser voll, kuschelt das Tier erst mal im **Tierhaus** (unter der Karte zu sehen). Kein Tier geht verloren.
+- **Vollbild:** Tiere und Fundstücke antippen zeigt eine kleine Sprechblase direkt an der Stelle (dreht mit, wenn die Karte quer liegt).
 
 **Tierwiese**
 - Eine Landschaft zum Wischen mit **40 Gebieten** in 17 Landschaftstypen, z. B. Wald, Gletscher, Fjord, Moor oder Vulkaninsel
@@ -56,7 +59,7 @@ Beide Editionen lassen sich nebeneinander installieren. Sie haben getrennte Spei
 - **Landschaft** (z. B. Nordlicht, Zauberlandschaft) zeigt vor dem Kauf eine echte Vorschau und lässt sich danach aus- und wieder einblenden
 - **Vollbild:** ⛶ oben rechts auf der Karte zeigt sie im Querformat
 - Über 120 Dinge im Laden, z. B. 45 Baum- und Straucharten, Brunnen, Flüsse, Sternbilder, Nordlicht und Bücherei
-- 440 Deko-Plätze (am Boden und am Himmel) und 720 Tierplätze
+- 440 Deko-Plätze (am Boden und am Himmel), 294 Tierplätze (Feen: 232) und dazu die Fenster der Gebäude
 - Tag und Nacht sowie die Jahreszeiten folgen der echten Uhrzeit und dem Datum; die Jahreszeit lässt sich unter Einstellen auch fest wählen
 - Ab und zu liegt ein Fundstück auf der Wiese
 
@@ -167,6 +170,8 @@ Alle gespeicherten Daten hängen an **festen IDs** (Tiere, Gadgets, Gebiete, Pl�
    |---|---|---|
    | Tier | `animals.js` | `KINDS` |
    | Gadget | `world.js` | Liste `G` (mit `group`, `price`, `d`; Himmels-Gadgets mit `sky: true`) |
+   | Gebäude zum Wohnen (Laden) | `world.js` / `edition-feen.js` | beim Gadget `home: { win: [[x, y], …], ws, flag: [x, y] }`, Koordinaten wie in `d()` (Feen: Tabelle `HOME_G`) |
+   | Gebäude zum Wohnen (fest im Gebiet) | `world.js` / `edition-feen.js` | `HOMES` bzw. `homes` (Gebiets-ID → `{ name, ws, win, flag }`, x relativ zum Gebiet; Dorf-Gebiete: `BIOME_HOMES`) |
    | Premium-Sternbild | `world.js` | `PREMIUM` |
    | Gebiet | `world.js` | `REGIONS`; es erscheint als nächstes Gebiet zum Freischalten |
    | Landschaftstyp | `world.js` | `BIOME` und `region()` |
@@ -177,6 +182,8 @@ Alle gespeicherten Daten hängen an **festen IDs** (Tiere, Gadgets, Gebiete, Pl�
 6. **Nach jeder Änderung** die Versionsnummer `VERSION` in `sw.js` erhöhen, damit installierte Apps die neue Fassung laden.
 
 **Karten:** Die Wiese ist als „Karte“ gespeichert (`state.world.maps`). Eine Karte enthält die freigeschalteten Gebiete, die Deko-Plätze, die Tierplätze und die Fundstücke.
+Wer in einem Gebäude wohnt, steht in `map.homes` (`{ Tier-ID: { w: Platz-ID, at: Zeit } }`), eigene Fahnenfarben in `map.flags` (`{ Gebäude-ID: Farbe }`). Gebäude-IDs sind `r:<Gebiet>` (festes Gebäude) und `s:<Deko-Platz>` (gekauftes Gebäude), Platz-IDs `<Gebäude-ID>:<n>`. Ein Gebäude hat `SEATS_PER_WIN` (3) Plätze pro Fenster; neue Fenster nur **hinten** anhängen, dann bleiben alle Plätze gültig. Zeigt ein Eintrag auf einen Platz, den es (noch) nicht gibt, bleibt er gespeichert und das Tier steht so lange auf der Wiese bzw. im Tierhaus. Ältere Versionen kennen diese Felder nicht und lassen sie einfach liegen.
+Die Tierplätze werden pro Gebiet immer gleich erzeugt und dann ausgedünnt (`KEEP` in `world.js`), damit verbliebene Plätze ihre ID und Lage behalten. Beim ersten Start nach dem Update (`settings.homesV`) werden Tiere ohne Platz in freie Fenster gesetzt, der Rest kommt ins Tierhaus.
 Eine volle Karte lässt sich später archivieren (`archived: true`) und durch eine neue ersetzen.
 Gekaufte Gadgets (`state.inv`), Kiesel und Tiere gehören dabei nicht der Karte, sondern der Person, und ziehen deshalb mit um.
 

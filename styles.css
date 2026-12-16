@@ -666,6 +666,9 @@ section { margin-bottom: 8px; }
 .world-box.full .w-full-btn { top: 10px; right: 10px; width: 44px; height: 44px; }
 .world-box.full.rot .world-wrap { touch-action: none; }
 body.world-full-open { overflow: hidden; }
+.w-bubble { animation: bubble-in .2s ease; transition: opacity .35s; }
+.w-bubble.out { opacity: 0; }
+@keyframes bubble-in { from { opacity: 0; } to { opacity: 1; } }
 
 /* ---------- Wiederholen, Warten, Vorlagen ---------- */
 .rep-chip { padding: 6px 14px; }
@@ -707,3 +710,17 @@ body.world-full-open { overflow: hidden; }
 .season-seg { display: flex; width: 100%; }
 .season-seg button { flex: 1; min-width: 0; font-size: 1.15rem; }
 .season-seg button:first-child { font-size: .9rem; }
+
+/* ---------- Wohnen in Schlössern, Türmen und Hütten ---------- */
+.w-anim.w-home { animation: none; }
+.w-anim.w-home.hop-now, .w-anim.w-home.spot { animation: happy .7s ease 3; }
+.w-flag-cloth { animation: flag-wave 2.6s ease-in-out infinite; }
+@keyframes flag-wave { 0%, 100% { transform: skewY(0deg) scaleX(1); } 50% { transform: skewY(-6deg) scaleX(.9); } }
+.calm .w-flag-cloth { animation: none; }
+.tierhaus { padding: 12px; }
+.tierhaus-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+.tierhaus-row.wrap { flex-wrap: wrap; overflow: visible; margin: 10px 0; }
+.tierhaus-chip { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 72px; padding: 6px 4px; border-radius: 14px; border: 2px solid var(--line); background: var(--card); font-size: .78rem; font-weight: 700; }
+.tierhaus-chip svg { width: 44px; height: 44px; }
+.tierhaus-chip.new { border-color: var(--ink); }
+.swatch.auto { display: grid; place-items: center; color: #fff; font-weight: 800; text-shadow: 0 1px 2px rgba(0,0,0,.4); }

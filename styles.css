@@ -219,7 +219,7 @@ section { margin-bottom: 8px; }
 /* ---------- Tierwiese (Karte) ---------- */
 .world-bar { display: flex; align-items: center; gap: 8px; margin: 8px 0 10px; flex-wrap: wrap; }
 .pebbles { background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; font-size: 1.05rem; box-shadow: var(--shadow); }
-.place-banner { background: var(--hl-y); color: #14233a; border-radius: 14px; padding: 8px 12px; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: .92rem; }
+.place-banner { background: var(--soft); color: var(--ink); border-radius: 14px; padding: 8px 12px; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: .92rem; }
 .world-wrap {
   overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain;
   border-radius: 22px; border: 1px solid var(--line); box-shadow: var(--shadow); margin: 0 -4px;
@@ -781,3 +781,30 @@ body.world-full-open { overflow: hidden; }
 .calm #news *, .calm #news { animation: none !important; }
 .calm .news-fur { opacity: 0; } .calm .news-fur:first-child { opacity: 1; }
 .calm .news-sparkles { display: none; }
+
+/* ---------- Umzieh-Modus ---------- */
+.world-box.arranging .w-anim { cursor: pointer; }
+.world-box.arranging .w-anim:not(.hop-now):not(.spot) { animation: wiggle 9s ease-in-out infinite, arrange-glow 1.6s ease-in-out infinite; }
+.world-box.arranging .w-anim.w-home:not(.hop-now):not(.spot) { animation: arrange-glow 1.6s ease-in-out infinite; }
+@keyframes arrange-glow {
+  0%, 100% { filter: drop-shadow(0 0 0 rgba(255, 210, 63, 0)); }
+  50% { filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 6px #ffd23f); }
+}
+.calm .world-box.arranging .w-anim, .calm .world-box.arranging .w-home { filter: drop-shadow(0 0 3px #ffd23f); }
+.choice-stack { display: grid; gap: 10px; margin-top: 14px; }
+.choice-stack .big-btn { flex-direction: column; }
+.choice-stack .big-btn small { display: block; font-size: .8rem; font-weight: 600; opacity: .85; margin-top: 2px; }
+.swap-art { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 4px 0 2px; }
+.swap-art span { width: 86px; }
+.swap-art span svg { width: 100%; height: auto; display: block; }
+.swap-art i { font-style: normal; font-size: 1.8rem; color: var(--muted); animation: news-bob 1.4s ease-in-out infinite; }
+/* Neuigkeiten v24/v22: Tauschen und ins Haus hüpfen */
+.swap-news .news-hill { position: absolute; left: -10%; right: -10%; bottom: -60px; height: 110px; border-radius: 50%; background: #bfe3b4; }
+.news-swap { position: absolute; bottom: 18px; width: 76px; height: 76px; }
+.news-swap.a { left: calc(50% - 110px); animation: news-swap-a 3.2s ease-in-out infinite; }
+.news-swap.b { left: calc(50% + 34px); animation: news-swap-b 3.2s ease-in-out infinite; }
+@keyframes news-swap-a { 0%, 20% { transform: translate(0, 0); } 45% { transform: translate(72px, -34px); } 70%, 100% { transform: translate(144px, 0); } }
+@keyframes news-swap-b { 0%, 20% { transform: translate(0, 0); } 45% { transform: translate(-72px, 18px); } 70%, 100% { transform: translate(-144px, 0); } }
+.news-home-ico { font-size: 5.2rem; line-height: 1; position: relative; z-index: 2; margin-bottom: 14px; }
+.news-into { position: absolute; width: 64px; height: 64px; left: calc(50% - 130px); bottom: 20px; z-index: 1; animation: news-into 3s ease-in-out infinite; }
+@keyframes news-into { 0% { transform: translate(0, 0) scale(1); opacity: 0; } 8% { opacity: 1; } 40% { transform: translate(50px, -40px) scale(.95); } 72% { transform: translate(100px, -6px) scale(.6); opacity: 1; } 85%, 100% { transform: translate(110px, -6px) scale(.4); opacity: 0; } }

@@ -1490,12 +1490,14 @@
   }
   // Wer wohnt wo? Nur gültige Plätze, jeder Platz nur einmal (wer zuerst eingezogen ist). [{ id, w, at, win (Platz) }]
   function housedAnimals(map, animals) {
-    const seats = Object.fromEntries(homeSeats(map).map(w => [w.id, w])), used = new Set(), homes = map?.homes || {};
-    return animals.map(a => ({ a, h: homes[a.id] })).filter(o => o.h && seats[o.h.w])
+    const seats = Object.fromEntries(homeSeats(map).map(w => [w.id, w])), used = new Set(), homes = map?.homes || {}, away = map?.away || {};
+    return animals.map(a => ({ a, h: homes[a.id] })).filter(o => o.h && seats[o.h.w] && !away[o.a.id])
       .sort((p, q) => (p.h.at || 0) - (q.h.at || 0))
       .filter(o => !used.has(o.h.w) && used.add(o.h.w)).map(o => ({ id: o.a.id, w: o.h.w, at: o.h.at || 0, win: seats[o.h.w] }));
   }
-  const onMeadow = (map, animals) => { const h = new Set(housedAnimals(map, animals).map(o => o.id)); return animals.filter(a => !h.has(a.id)); };
+  /* map.away = { Tier-ID: Zeit }: selbst ins Tierhaus/Feenhaus gesetzt → steht nicht auf der Wiese und wohnt in keinem Haus,
+     bis es wieder umzieht. Ältere Versionen kennen das Feld nicht und stellen das Wesen einfach auf einen freien Platz. */
+  const onMeadow = (map, animals) => { const h = new Set(housedAnimals(map, animals).map(o => o.id)), away = map?.away || {}; return animals.filter(a => !h.has(a.id) && !away[a.id]); };
   // freie Plätze in Gebäuden (Name aus der ersten Fassung beibehalten)
   const freeWindows = (map, animals) => { const used = new Set(housedAnimals(map, animals).map(o => o.w)); return homeSeats(map).filter(w => !used.has(w.id)); };
   // Gebäude mit Bewohnern (nach Einzug sortiert) und wer gerade aus welchem Fenster schaut (wechselt täglich)

@@ -740,10 +740,11 @@
     abend: ['#1b2a66', '#e8784a', '#ffcf7a'], nacht: ['#050d1f', '#0f2350', '#1f3d74'],
   };
   const LAND = {
-    // Frühling: frisches Hellgrün, blühende Bäume · Sommer: sattes Dunkelgrün · Herbst: goldbraun mit bunten Blättern
+    // Frühling: frisches Hellgrün, blühende Bäume · Sommer: sattes Dunkelgrün · Herbst: warmes, leicht verblasstes Grün,
+    // die BÄUME werden bunt (orange, rot, gelb) und Blätter liegen im Gras
     fruehling: { hill: '#6cc85e', ground: '#9be07a', leaf: ['#a6e07e', '#f7bfd2', '#8fd46a', '#fbd9e4'], dots: ['#fff', '#f7bfd2', '#fff3a0'], n: 28 },
     sommer: { hill: '#2c8c3a', ground: '#4caa38', leaf: ['#22803a', '#2e9a44', '#1f6e30'], dots: ['#f2b01e', '#e53935', '#fff'], n: 22 },
-    herbst: { hill: '#97893a', ground: '#bea44c', leaf: ['#e8701a', '#d35400', '#f2b01e', '#b23a12'] },
+    herbst: { hill: '#5e8f3a', ground: '#86ad48', leaf: ['#e8701a', '#d35400', '#f2b01e', '#b23a12'] },
     winter: { hill: '#e6eef6', ground: '#f4f8fb', leaf: [] },
   };
   // Berghöhen je Gebietstyp (kleineres y = höher)

@@ -438,6 +438,7 @@ window.EDITION = (function () {
     const PASTELL = ['#bfe5cf', '#d4c8f0', '#f6c6d6', '#a9d4b4', '#f6e3a6', '#bcdcf2', '#f9d2b8', '#c8e6c0'];
     const CAPS = ['#e9a8a8', '#bba8e0', '#9cc8e8', '#f2d48a', '#9fd4bc'];
     // ---- Bausteine der Landschaft ----
+    const fall = (ctx, col, i) => ctx.sea === 'herbst' ? ctx.land.leaf[i % ctx.land.leaf.length] : col;
     const tree = (x, y, s, col, seed) => `<g transform="translate(${x} ${y}) scale(${s})">${trunk(22, 6, '#b09a88')}${canopy(0, -34, 16, 14, col, seed, 8)}</g>`;
     const mushroom = (x, y, s, cap) => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-3" y="-10" width="6" height="10" rx="2" fill="#fff4ea"/>
       <path d="M-11 -9 Q0 -24 11 -9 Z" fill="${cap}"/><circle cx="-4" cy="-14" r="1.6" fill="#fff"/><circle cx="4" cy="-12" r="1.3" fill="#fff"/></g>`;
@@ -453,7 +454,7 @@ window.EDITION = (function () {
     // Pastell-Bach (statt kräftig blau)
     const creekP = (d, w) => `<path d="${d}" stroke="#bfe0f4" stroke-width="${w}" fill="none" stroke-linecap="round"/><path d="${d}" stroke="#fff" stroke-width="1.6" fill="none" stroke-dasharray="5 10" opacity=".9"/>`;
     const fireflies = (ctx, n, y0 = 150, y1 = 240) => { let s = ''; for (let i = 0; i < n; i++) { const x = ctx.X + ctx.r() * RW, y = y0 + ctx.r() * (y1 - y0); s += `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="7" fill="url(#fx-warm)"/><circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="1.4" fill="#fffbd0"/>`; } return s; };
-    const pastelTrees = (ctx, y = 184) => { let s = ''; for (let x = ctx.X + 18; x < ctx.X + RW - 10; x += 34 + ctx.r() * 16) s += ctx.winter ? `<g transform="translate(${x.toFixed(0)} ${y})">${trunk(22, 5, '#b09a88')}</g>${sp(x, y - 30, 1.2, '#fff')}` : tree(x.toFixed(0), y + ctx.r() * 4, .6 + ctx.r() * .3, PASTELL[Math.floor(ctx.r() * PASTELL.length)], Math.floor(ctx.r() * 999)); return s; };
+    const pastelTrees = (ctx, y = 184) => { let s = ''; for (let x = ctx.X + 18; x < ctx.X + RW - 10; x += 34 + ctx.r() * 16) s += ctx.winter ? `<g transform="translate(${x.toFixed(0)} ${y})">${trunk(22, 5, '#b09a88')}</g>${sp(x, y - 30, 1.2, '#fff')}` : tree(x.toFixed(0), y + ctx.r() * 4, .6 + ctx.r() * .3, (ctx.sea === 'herbst' ? ctx.land.leaf : PASTELL)[Math.floor(ctx.r() * (ctx.sea === 'herbst' ? ctx.land.leaf.length : PASTELL.length))], Math.floor(ctx.r() * 999)); return s; };
 
     const biomes = {
       maerchenwald: { mid: pastelTrees, front: ctx => [40, 150, 300].map(dx => mushroom(ctx.X + dx, 230 + ctx.r() * 14, .9, CAPS[Math.floor(ctx.r() * CAPS.length)])).join('') +
@@ -467,12 +468,12 @@ window.EDITION = (function () {
       feenteich: { mid: ctx => `<ellipse cx="${ctx.X + 180}" cy="192" rx="140" ry="15" fill="${ctx.winter ? '#e0ecf8' : '#bfe4f4'}"/>` +
           [100, 170, 240].map((dx, i) => `<ellipse cx="${ctx.X + dx}" cy="${190 + i}" rx="9" ry="3" fill="${BLATT}"/><circle cx="${ctx.X + dx + 3}" cy="${188 + i}" r="2.6" fill="${ROSA}"/>`).join('') +
           `<path d="M${ctx.X + 80} 190 q10 -3 20 0 M${ctx.X + 260} 194 q10 -3 20 0" stroke="#fff" stroke-width="1.6" fill="none" opacity=".8"/>` +
-          (ctx.has('regenbogen') && !ctx.night ? `<path d="M${ctx.X + 40} 190 A140 120 0 0 1 ${ctx.X + 320} 190" fill="none" stroke-width="22" stroke="url(#feen-rainbow)" opacity=".55"/>` : '') + tree(ctx.X + 30, 186, .8, '#c8e8c0', 5),
+          (ctx.has('regenbogen') && !ctx.night ? `<path d="M${ctx.X + 40} 190 A140 120 0 0 1 ${ctx.X + 320} 190" fill="none" stroke-width="22" stroke="url(#feen-rainbow)" opacity=".55"/>` : '') + tree(ctx.X + 30, 186, .8, fall(ctx, '#c8e8c0', 1), 5),
         front: ctx => `<path d="M${ctx.X + 320} 250 v-22 M${ctx.X + 326} 250 v-28 M${ctx.X + 332} 250 v-18" stroke="${DBLATT}" stroke-width="2"/>`,
         glow: ctx => ctx.night ? fireflies(ctx, 10, 160, 210) : '' },
       bibliothek: { back: ctx => `<g transform="translate(${ctx.X + 230} 182)"><rect x="-18" y="-96" width="36" height="96" fill="#f6f0e4"/><path d="M-22 -96 L0 -124 L22 -96 Z" fill="#9fc0dc"/>
           ${[-80, -58, -36].map(y => `<rect x="-8" y="${y}" width="16" height="14" rx="7" fill="#ffe8a8"/>`).join('')}<path d="M-5 0 v-14 a5 5 0 0 1 10 0 v14 Z" fill="#c8a0c0"/></g>`,
-        mid: ctx => tree(ctx.X + 40, 186, .7, '#bfe5cf', 11) + tree(ctx.X + 110, 188, .6, '#f6e3a6', 12),
+        mid: ctx => tree(ctx.X + 40, 186, .7, fall(ctx, '#bfe5cf', 0), 11) + tree(ctx.X + 110, 188, .6, fall(ctx, '#f6e3a6', 1), 12),
         front: ctx => `<g transform="translate(${ctx.X + 80} 246)">${books(0, 0, 5)}</g><g transform="translate(${ctx.X + 290} 250)">${books(0, 0, 3)}</g>` },
       wolkenschloss: {
         sky: ctx => cloud(ctx.X + 60, 60, 1) + cloud(ctx.X + 300, 40, .8),
@@ -644,7 +645,7 @@ window.EDITION = (function () {
 
       // Glitzerbach: kein Teich, sondern ein funkelnder Bach mit Trittsteinen
       glitzerbach: {
-        replace: { mid: ctx => tree(ctx.X + 40, 186, .8, '#c8e8c0', 5) + tree(ctx.X + 300, 188, .7, '#f6e3a6', 6) },
+        replace: { mid: ctx => tree(ctx.X + 40, 186, .8, fall(ctx, '#c8e8c0', 2), 5) + tree(ctx.X + 300, 188, .7, fall(ctx, '#f6e3a6', 3), 6) },
         front: ctx => {
           const X = ctx.X, d = `M${X + 120} 198 Q${X + 40} 214 ${X + 140} 230 T${X + 220} 262`;
           let s = `<path d="${d}" stroke="#a8d4ec" stroke-width="16" fill="none" stroke-linecap="round"/><path d="${d}" stroke="#cfe8f6" stroke-width="11" fill="none" stroke-linecap="round"/><path d="${d}" stroke="#fff" stroke-width="1.6" fill="none" stroke-dasharray="4 8"/>`;
@@ -675,7 +676,7 @@ window.EDITION = (function () {
           let s = `<path d="M${X - 16} 196 h32 l-4 -10 h-24 Z" fill="#f0e8f4"/><path d="M${X - 10} 186 h20 v-6 h-20 Z" fill="#e8dcf0"/>`
             + `<path d="M${X - 8} 180 L${X} 118 L${X + 8} 180 Z" fill="${GOLD}"/><path d="M${X} 118 L${X + 8} 180 H${X + 2} Z" fill="#d8b060" opacity=".6"/>`
             + [0, 1, 2, 3, 4, 5].map(i => `<path d="M${f1(X - 7 + i * 1.1)} ${f1(172 - i * 10)} L${f1(X + 6 - i * 1)} ${f1(166 - i * 10)}" stroke="#fff4c8" stroke-width="1.6"/>`).join('') + sp(X, 114, 1.4, '#fff');
-          return s + unicorn(ctx.X + 80, 200, 1.1) + tree(ctx.X + 320, 192, .75, PASTELL[2], 61);
+          return s + unicorn(ctx.X + 80, 200, 1.1) + tree(ctx.X + 320, 192, .75, fall(ctx, PASTELL[2], 0), 61);
         },
         front: ctx => { let s = ''; for (let i = 0; i < 16; i++) s += sp(ctx.X + ctx.rs() * 360, 214 + ctx.rs() * 44, .5 + ctx.rs() * .4, GOLD); return s; },
         glow: ctx => `<circle cx="${ctx.X + 220}" cy="130" r="${ctx.night ? 24 : 16}" fill="#fff6c0" opacity="${ctx.night ? .3 : .25}"/>` },
@@ -732,14 +733,36 @@ window.EDITION = (function () {
         } },
         glow: ctx => [[-26, 166, 7], [0, 160, 10], [24, 168, 6]].map(([dx, y, rr]) => `<circle cx="${ctx.X + 180 + dx}" cy="${y}" r="${rr * 2.4}" fill="#cfe0ff" opacity="${ctx.night ? .35 : .2}"/>`).join('') },
 
-      // Amethystgrotte: aufgebrochene Geode mit lila Kristallkranz
+      // Amethystgrotte: lila Felshügel mit leuchtender Höhle, facettierte Amethyste am Höhlenrand, großer Kristall-Strauß innen
       amethystgrotte: {
         replace: { back: ctx => {
-          const X = ctx.X + 180, Y = 140;
-          let s = `<ellipse cx="${X}" cy="${Y}" rx="62" ry="44" fill="#a898b4"/><ellipse cx="${X}" cy="${Y}" rx="50" ry="34" fill="#6a4a8a"/>`;
-          for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2, x = X + Math.cos(a) * 44, y = Y + Math.sin(a) * 29, x2 = X + Math.cos(a) * 30, y2 = Y + Math.sin(a) * 19; s += `<path d="M${f1(x - Math.sin(a) * 5)} ${f1(y + Math.cos(a) * 5)} L${f1(x2)} ${f1(y2)} L${f1(x + Math.sin(a) * 5)} ${f1(y - Math.cos(a) * 5)} Z" fill="${i % 2 ? LILA : FLIEDER}"/>`; }
-          return s + `<ellipse cx="${X}" cy="${Y}" rx="20" ry="12" fill="#f0d8ff" opacity=".6"/>`;
-        } } },
+          const X = ctx.X + 180, B = 170, N = ctx.night;
+          const rock = N ? ['#5e4f86', '#776aa0', '#4a3d70'] : ['#cbbde0', '#e4daf2', '#b2a2ca'];
+          // facettierter Amethyst: wächst von (x, y) aus nach oben, linke Seite hell, rechte dunkel, Lichtkante
+          const am = (x, y, h, w, rot, c1, c2) => `<g transform="translate(${f1(x)} ${f1(y)}) rotate(${f1(rot)})"><path d="M${-w} 0 L${-w} ${-h} L0 ${f1(-h - w * 1.5)} L${w} ${-h} L${w} 0 Z" fill="${c1}"/><path d="M0 0 L0 ${f1(-h - w * 1.5)} L${w} ${-h} L${w} 0 Z" fill="${c2}"/><path d="M${f1(-w * .5)} ${f1(-h * .15)} V${f1(-h * .85)}" stroke="#fff" stroke-width="${f1(w * .35)}" stroke-linecap="round" opacity=".55"/></g>`;
+          const P = [['#dcc4f6', '#a77ad8'], ['#c9a7e8', '#9a6cd0'], ['#e8d4fa', '#b48ad8']];
+          let s = `<defs><radialGradient id="ame-in" cx=".5" cy=".75" r=".75"><stop offset="0" stop-color="#f6e6ff"/><stop offset=".4" stop-color="#a77ad8"/><stop offset="1" stop-color="#4a2f6e"/></radialGradient><radialGradient id="ame-glow"><stop offset="0" stop-color="#f0d4ff" stop-opacity=".7"/><stop offset="1" stop-color="#f0d4ff" stop-opacity="0"/></radialGradient></defs>`;
+          // Felshügel mit Licht oben links und Schatten rechts
+          s += `<path d="M${X - 130} ${B + 10} C${X - 120} 128 ${X - 80} 94 ${X - 20} 90 C${X + 40} 86 ${X + 100} 116 ${X + 130} ${B + 10} Z" fill="${rock[0]}"/>`
+            + `<path d="M${X - 98} 128 C${X - 72} 102 ${X - 34} 94 ${X} 94 C${X - 36} 102 ${X - 70} 116 ${X - 98} 128 Z" fill="${rock[1]}"/>`
+            + `<path d="M${X + 40} 98 C${X + 90} 114 ${X + 118} 148 ${X + 130} ${B + 10} H${X + 72} C${X + 78} 148 ${X + 66} 118 ${X + 40} 98 Z" fill="${rock[2]}" opacity=".75"/>`;
+          // Höhle
+          s += `<path d="M${X - 50} ${B} C${X - 54} 134 ${X - 30} 106 ${X} 106 C${X + 30} 106 ${X + 54} 134 ${X + 50} ${B} Z" fill="url(#ame-in)" stroke="#a894c4" stroke-width="4"/>`;
+          // Kristalle am Höhlenrand, zeigen nach innen
+          for (let i = 0; i < 15; i++) {
+            const a = Math.PI + (i + .5) / 15 * Math.PI, x = X + Math.cos(a) * 49, y = B + Math.sin(a) * 63;
+            if (y > B - 4) continue;
+            const rot = Math.atan2(B - 20 - y, X - x) * 180 / Math.PI + 90, c = P[i % 3];
+            s += am(x, y, 3.5 + (i * 7) % 3, 1.8 + (i % 2) * .6, rot, c[0], c[1]);
+          }
+          s += `<ellipse cx="${X}" cy="${B - 4}" rx="38" ry="9" fill="#f6e6ff" opacity=".55"/>`;
+          // großer Kristall-Strauß in der Höhle
+          [[-28, 16, 4, -26, 1], [30, 18, 4, 26, 1], [-14, 30, 6, -12, 0], [16, 28, 6, 14, 0], [0, 42, 8, 0, 2]].forEach(([dx, h, w, r, k]) => s += am(X + dx, B, h, w, r, P[k][0], P[k][1]));
+          // kleine Kristallgruppen an den Seiten
+          [[-96, -1], [94, 1]].forEach(([dx, d]) => { s += am(X + dx - 8 * d, B - 2, 12, 3, -18 * d, P[1][0], P[1][1]) + am(X + dx, B - 2, 20, 4.4, 0, P[0][0], P[0][1]) + am(X + dx + 9 * d, B - 2, 10, 3, 20 * d, P[2][0], P[2][1]); });
+          return s + sp(X - 22, 128, .7, '#fff') + sp(X + 22, 142, .5, '#fff') + sp(X - 64, 108, .55, GOLD) + sp(X + 72, 118, .5, '#fff') + sp(X + 4, 118, .4, '#fff');
+        } },
+        glow: ctx => `<ellipse cx="${ctx.X + 180}" cy="150" rx="${ctx.night ? 66 : 50}" ry="${ctx.night ? 46 : 34}" fill="url(#ame-glow)" opacity="${ctx.night ? .9 : .35}"/>` },
 
       // ★★ Drachenfels: dunkler Felsturm mit Drachenhöhle, ein schlafender Drache obendrauf, Goldschatz
       drachenfels: {
@@ -1091,10 +1114,10 @@ window.EDITION = (function () {
         wolkenschloss: [60, 110], mondlichtung: [110, 150], pilzdorf: [110, 150], sternenwiese: [120, 155], zauberberg: [25, 80] },
       sky: { tag: ['#a9c4ec', '#cfe0f4', '#fbf4e6'], morgen: ['#bcc8ee', '#f2dbe4', '#fff0d8'], abend: ['#7a72b4', '#d6a6c4', '#ffd2a8'], nacht: ['#1d1438', '#3b2a6b', '#6a4a9a'] },
       land: {
-        // Frühling: zartes Frühlingsgrün mit Blüten · Sommer: kräftiges Grün · Herbst: warmes Gold/Pfirsich
+        // Frühling: zartes Frühlingsgrün mit Blüten · Sommer: kräftiges Grün · Herbst: sanftes Salbeigrün, die Bäume werden bunt
         fruehling: { hill: '#c6ecc2', ground: '#ddf4d2', leaf: ['#f8c8d8', '#fbe0ea', '#d8c4f0'], dots: ['#fff', '#f8c8d8', '#fff3b0'], n: 28 },
         sommer: { hill: '#88c88c', ground: '#a6da96', leaf: ['#6fb878', '#8cc890', '#5aa868'], dots: ['#fff0b8', '#f6a8c0', '#fff'], n: 22 },
-        herbst: { hill: '#e2c690', ground: '#f0daa8', leaf: ['#f2a868', '#e8886a', '#f0c860', '#d89aa8'] },
+        herbst: { hill: '#a9c89a', ground: '#c6dcb0', leaf: ['#f2a868', '#e8886a', '#f0c860', '#d89aa8'] },
         winter: { hill: '#e8eef8', ground: '#f6f8fc', leaf: [] },
       },
       colors: {

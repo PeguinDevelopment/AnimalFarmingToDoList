@@ -740,9 +740,10 @@
     abend: ['#1b2a66', '#e8784a', '#ffcf7a'], nacht: ['#050d1f', '#0f2350', '#1f3d74'],
   };
   const LAND = {
-    fruehling: { hill: '#4caf50', ground: '#7ccf5a', leaf: ['#7ccf5a', '#5fbf4a'] },
-    sommer: { hill: '#3fa34d', ground: '#6cc24a', leaf: ['#2e9e44', '#3fa34d'] },
-    herbst: { hill: '#6a9a3a', ground: '#8fb04a', leaf: ['#e8701a', '#d35400', '#f2b01e', '#b23a12'] },
+    // Frühling: frisches Hellgrün, blühende Bäume · Sommer: sattes Dunkelgrün · Herbst: goldbraun mit bunten Blättern
+    fruehling: { hill: '#6cc85e', ground: '#9be07a', leaf: ['#a6e07e', '#f7bfd2', '#8fd46a', '#fbd9e4'], dots: ['#fff', '#f7bfd2', '#fff3a0'], n: 28 },
+    sommer: { hill: '#2c8c3a', ground: '#4caa38', leaf: ['#22803a', '#2e9a44', '#1f6e30'], dots: ['#f2b01e', '#e53935', '#fff'], n: 22 },
+    herbst: { hill: '#97893a', ground: '#bea44c', leaf: ['#e8701a', '#d35400', '#f2b01e', '#b23a12'] },
     winter: { hill: '#e6eef6', ground: '#f4f8fb', leaf: [] },
   };
   // Berghöhen je Gebietstyp (kleineres y = höher)
@@ -1174,6 +1175,22 @@
       front: ({ X }) => [[70, 240], [220, 252]].map(([dx, y]) => `<path d="M${X + dx - 12} ${y} q2 -10 12 -11 q12 1 13 11 Z" fill="#9aa6b2"/><circle cx="${X + dx - 4}" cy="${y - 6}" r="2.6" fill="#c9d36a" opacity=".8"/><circle cx="${X + dx + 5}" cy="${y - 4}" r="2" fill="#e8a84a" opacity=".8"/>`).join('') },
   };
 
+  /* Grundlandschaft für die Gebietsränder: Bergfuß, Hügel, Boden und Weg hängen nur von der absoluten x-Position
+     und der Jahreszeit ab. Beide Nachbarn zeichnen an ihrer gemeinsamen Kante also genau dasselbe → kein Streifen, keine Kante,
+     egal wie unterschiedlich die Gebiete sonst sind (Moor, Canyon, Meer, Schnee …). */
+  const EDGE = 40;
+  function edgeBase(x1, x2, c) {
+    const land = LAND[c.sea], night = c.tod === 'nacht';
+    const line = f => { let d = ''; for (let x = x1; x <= x2; x += 4) d += ` L${x} ${f(x).toFixed(1)}`; return d; };
+    const band = (f, col) => `<path d="M${x1} ${H}${line(f)} L${x2} ${H} Z" fill="${col}"/>`;
+    // Himmel und Gipfel bleiben unberührt (die Bergketten treffen sich an den Rändern ohnehin auf fester Höhe) –
+    // überblendet wird nur vom Bergfuß abwärts, sonst würden Gipfel am Rand neblig wirken.
+    return band(x => 134 + 3 * Math.sin(x / 29 + 2) + 2 * Math.sin(x / 11), night ? COL.mountNight : COL.mount) +
+      band(x => 172 + 2 * Math.sin(x / 47), land.hill) +
+      band(x => 214 + 2 * Math.sin(x / 41 + 1), land.ground) +
+      `<path d="M${x1} 238 H${x2}" stroke="${c.sea === 'winter' ? COL.pathWinter : COL.path}" stroke-width="7" opacity=".8"/>`;
+  }
+
   function region(reg, c, owned, locked) {
     const X = reg.i * RW, b = reg.biome, r = rnd(reg.i * 97 + 13);
     const has = id => owned.has(id);
@@ -1298,11 +1315,11 @@
     if (b === 'kueste' || b === 'vulkan') s += `<path d="M${X + 8} 216 q8 -12 18 -6 q6 -8 14 0 v6 Z M${X + 160} 218 q10 -14 22 -6 q6 -6 12 2 v4 Z" fill="${DSTONE}"/>`;
 
     // Streudetails je Jahreszeit + Blumen
-    for (let i = 0; i < 16; i++) {
+    for (let i = 0; i < (land.n || 16); i++) {
       const x = (X + r() * RW).toFixed(0), y = (218 + r() * 40).toFixed(0);
       if (sea === 'herbst') s += `<ellipse cx="${x}" cy="${y}" rx="2.6" ry="1.4" fill="${land.leaf[i % land.leaf.length]}" transform="rotate(${(r() * 90).toFixed(0)} ${x} ${y})"/>`;
       else if (winter) s += `<circle cx="${x}" cy="${y}" r="1.4" fill="#fff"/>`;
-      else s += `<circle cx="${x}" cy="${y}" r="1.8" fill="${COL.sprinkle[i % 3 ? 0 : 1]}"/>`;
+      else s += `<circle cx="${x}" cy="${y}" r="1.8" fill="${land.dots ? land.dots[i % land.dots.length] : COL.sprinkle[i % 3 ? 0 : 1]}"/>`;
     }
     if (b === 'blumen' && !winter) {
       const n = has('blumenmeer') ? 80 : 22;
@@ -1320,6 +1337,8 @@
         });
       }
     }
+    // Saubere Übergänge: an beiden Rändern blendet jedes Gebiet weich in dieselbe durchgehende Grundlandschaft über
+    s += `<g mask="url(#w-edge-l)" pointer-events="none">${edgeBase(X, X + EDGE, c)}</g><g mask="url(#w-edge-r)" pointer-events="none">${edgeBase(X + RW - EDGE, X + RW, c)}</g>`;
     if (night) s += `<rect x="${X}" y="140" width="${RW}" height="${H - 140}" fill="${COL.night}" opacity=".3"/>`;
     s += part('glow');   // Edition/Gebiet: Leuchtendes, das nachts nicht abgedunkelt wird
 
@@ -1587,6 +1606,10 @@
   // Farbverläufe (Himmel, Gletscher, Nordlicht) – einmal pro Seite bzw. in jeder Vorschau
   const defsInner = () => `<defs>
     ${Object.entries(SKY).map(([k, v]) => `<linearGradient id="wsky-${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${v[0]}"/><stop offset=".55" stop-color="${v[1]}"/><stop offset="1" stop-color="${v[2]}"/></linearGradient>`).join('')}
+    <linearGradient id="w-fade-l" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#fff" stop-opacity=".72"/><stop offset=".7" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="w-fade-r" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#fff" stop-opacity=".72"/><stop offset=".7" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <mask id="w-edge-l" maskContentUnits="objectBoundingBox"><rect width="1" height="1" fill="url(#w-fade-l)"/></mask>
+    <mask id="w-edge-r" maskContentUnits="objectBoundingBox"><rect width="1" height="1" fill="url(#w-fade-r)"/></mask>
     <linearGradient id="w-seam-l" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${COL.seam || '#ffffff'}" stop-opacity=".55"/><stop offset="1" stop-color="${COL.seam || '#ffffff'}" stop-opacity="0"/></linearGradient>
     <linearGradient id="w-seam-r" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${COL.seam || '#ffffff'}" stop-opacity="0"/><stop offset="1" stop-color="${COL.seam || '#ffffff'}" stop-opacity=".55"/></linearGradient>
     <linearGradient id="glacier" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f9fd"/><stop offset=".45" stop-color="#dcedf8"/><stop offset=".8" stop-color="#bcdcf1"/><stop offset="1" stop-color="#9fcbea"/></linearGradient>
@@ -1664,9 +1687,10 @@
         s += homesSvg(regB.filter(B => !B.slot), animalsById, o, night);
         const withHomes = x => gadgetAt(x, placed[x.id], c) + homesSvg(regB.filter(B => B.slot === x.id), animalsById, o, night);
         sl.filter(x => x.sky).forEach(x => { if (placed[x.id]) s += withHomes(x); });
-        // Boden-Deko und Wesen nach Tiefe: was weiter hinten steht, wird zuerst gezeichnet
-        const depth = [...sl.filter(x => !x.sky && placed[x.id]).map(x => ({ y: x.y, html: withHomes(x) })), ...(animalsIn[reg.id] || [])];
-        s += depth.sort((p, q) => p.y - q.y).map(o => o.html).join('');
+        // Erst die Boden-Deko (hinten zuerst), dann die Wesen – Wesen stehen immer VOR den Dingen
+        // (sonst verschwindet z. B. ein Wesen hinter einer Picknickdecke, die etwas weiter vorne liegt)
+        s += sl.filter(x => !x.sky && placed[x.id]).sort((p, q) => p.y - q.y).map(withHomes).join('');
+        s += (animalsIn[reg.id] || []).sort((p, q) => p.y - q.y).map(o => o.html).join('');
         (map.finds || []).filter(f => f.region === reg.id).forEach(f => {
           const d = findById[f.type];
           if (d) s += `<g class="w-find" data-action="w-find" data-id="${f.id}" transform="translate(${reg.i * RW + f.x} ${f.y})">${d.d}</g>`;
@@ -1690,10 +1714,6 @@
       } else {
         s = region(reg, c, owned, canUnlock(unlocked, reg.id) ? regionPrice(unlocked.length) : { need: regionNeed(reg) });
       }
-      // Weicher Übergang, wo zwei Gebiete nebeneinander liegen, die in der Liste nicht direkt aufeinander folgen
-      const X = reg.i * RW, prev = shown[n - 1], nxt = shown[n + 1];
-      if (prev && prev.i !== reg.i - 1 && prev.biome !== reg.biome) s += `<rect x="${X}" y="120" width="28" height="${H - 120}" fill="url(#w-seam-l)" pointer-events="none"/>`;
-      if (nxt && nxt.i !== reg.i + 1 && nxt.biome !== reg.biome) s += `<rect x="${X + RW - 28}" y="120" width="28" height="${H - 120}" fill="url(#w-seam-r)" pointer-events="none"/>`;
       html += `<svg class="w-region" data-r="${reg.id}" viewBox="${reg.i * RW} 0 ${RW} ${H}" width="${dispW}" height="${dispH}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${reg.name}">${s}</svg>`;
     });
     return defs + `<div class="world-row">${html}</div>`;

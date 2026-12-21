@@ -187,7 +187,11 @@ Die Tierplätze werden pro Gebiet immer gleich erzeugt und dann ausgedünnt (`KE
 Wer im Tierhaus/Feenhaus ist, steht in `map.away` (`{ Tier-ID: Zeit }`) und bleibt dort, bis man es selbst umzieht (Knopf „🔀 Tiere umziehen“ neben „Gestalten“, oder „Ins Tierhaus setzen“ im Tier-Fenster). Nur neu geschlüpfte Tiere bekommen automatisch einen freien Platz. Ältere Versionen kennen `away` nicht und stellen solche Tiere einfach auf einen freien Platz. Ist ein Zielplatz besetzt, wird gefragt: tauschen oder das andere Tier ins Tierhaus.
 In der Liste „Deine Babytiere“ steht unter jedem Tier, wo es wohnt (Gebiet, Haus oder Tierhaus), und Filter zeigen „Auf der Karte“, „Im Haus“ und „Im Tierhaus“ getrennt.
 
-**Neuigkeiten nach einem Update:** In `app.js` steht `NEWS`, eine Liste von Einträgen `{ n, ver, slides }`. Für ein neues Update einen Eintrag mit der nächsten Nummer `n` **hinten** anhängen. Beim Start sieht jede Person einmal die Einträge mit `n > settings.newsSeen` (neue Nutzer überspringen sie nach der Einführung). Im Debug-Modus lassen sich alle Einträge nochmal abspielen.
+**Neuigkeiten nach einem Update:** In `app.js` steht `NEWS`, eine Liste von Einträgen `{ n, ver, slides }`. Für ein neues Update einen Eintrag mit der nächsten Nummer `n` **hinten** anhängen. Beim Start sieht jede Person einmal die Einträge mit `n > settings.newsSeen` (neue Nutzer überspringen sie nach der Einführung). Im Debug-Modus lassen sich alle Einträge nochmal abspielen. Reine Fehlerbehebungen bekommen keinen Eintrag – die passieren leise.
+
+**Übergänge zwischen Gebieten:** Jedes Gebiet ist ein eigenes SVG. An beiden Rändern (`EDGE` in `world.js`) blendet es vom Bergfuß abwärts weich in dieselbe Grundlandschaft über (`edgeBase`, hängt nur von x und Jahreszeit ab). Neue Gebiete brauchen dafür nichts Eigenes.
+
+**Reihenfolge auf der Karte:** Erst die Boden-Deko, dann die Tiere – Tiere stehen immer vor den Dingen.
 Eine volle Karte lässt sich später archivieren (`archived: true`) und durch eine neue ersetzen.
 Gekaufte Gadgets (`state.inv`), Kiesel und Tiere gehören dabei nicht der Karte, sondern der Person, und ziehen deshalb mit um.
 
